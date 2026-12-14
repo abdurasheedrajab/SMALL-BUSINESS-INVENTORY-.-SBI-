@@ -3,395 +3,714 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StockPilot Business</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyBusiness</title>
 <style>
-:root{--primary:#635bff;--dark:#172033;--bg:#f4f6fb;--muted:#788196;--line:#e7eaf0;--green:#119b70;--red:#df4752}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#171e35,#5148c8)}
-.auth-card{background:white;width:100%;max-width:430px;padding:30px;border-radius:15px;box-shadow:0 15px 50px #0003}
-.auth-logo{text-align:center;font-size:27px;font-weight:bold;margin-bottom:8px}
-.auth-logo span{color:var(--primary)}
-.auth-card h2{text-align:center;font-size:20px;margin:18px 0 8px}
-.auth-card p{text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
-.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}
-.field label{font-size:12px;font-weight:bold}
-.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px}
-.btn{border:0;padding:11px 15px;border-radius:7px;font-size:12px;font-weight:bold}
-.primary{background:var(--primary);color:white}
-.secondary{background:white;border:1px solid var(--line);color:var(--dark)}
-.danger{background:#fff0f0;color:var(--red)}
-.full{width:100%}
-.auth-error{color:var(--red)!important;min-height:18px}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:#151d30;color:white;padding:22px 15px;z-index:5;overflow:auto}
-.brand{font-size:21px;font-weight:bold;margin:8px 8px 28px;line-height:1.4}
-.brand span{color:#aaa3ff}
-.nav-label{font-size:10px;color:#8d98ae;margin:23px 10px 9px;letter-spacing:1.5px}
-.nav button{width:100%;border:0;background:none;color:#bac3d3;padding:13px 12px;text-align:left;border-radius:8px;margin:2px 0;font-size:13px}
-.nav button.active,.nav button:hover{background:#303451;color:white}
-.main{margin-left:235px;min-height:100vh}
-.topbar{height:70px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:3}
-.topbar h2{font-size:18px;margin:0}
-.topbar small{color:var(--muted)}
-.content{padding:25px;max-width:1500px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
-.header h1{font-size:24px;margin:0}
-.header p{font-size:12px;color:var(--muted);margin-top:7px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
-.stat,.panel,.setting{background:white;border:1px solid var(--line);border-radius:11px}
-.stat{padding:18px}
-.stat label{color:var(--muted);font-size:12px}
-.stat h2{font-size:22px;margin:13px 0 4px;overflow-wrap:anywhere}
-.stat small{font-size:11px;color:var(--muted)}
-.panel{margin-bottom:18px;overflow:hidden}
-.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.panel-head h3{font-size:14px;margin:0}
-.panel-body{padding:18px}
-.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th{text-align:left;background:#f8f9fb;padding:12px;font-size:10px;color:var(--muted);text-transform:uppercase}
-td{padding:12px;border-bottom:1px solid #f0f1f4;font-size:12px}
-.empty{text-align:center;color:var(--muted);padding:25px}
-.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold}
-.good{background:#e7f8f0;color:#13845e}
-.low{background:#fff4dd;color:#b27a13}
-.out{background:#ffeded;color:#d3444b}
-.action{padding:6px 8px;background:white;border:1px solid var(--line);border-radius:5px;margin-right:3px;font-size:11px}
-.search{padding:9px;border:1px solid var(--line);border-radius:7px;width:210px}
-.alert{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px}
-.settings{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.setting{padding:19px}
-.setting h3{font-size:14px}
-.setting p{font-size:12px;color:var(--muted);line-height:1.6}
-.toast{position:fixed;bottom:20px;right:20px;background:#172033;color:white;padding:13px 18px;border-radius:8px;font-size:12px;z-index:50}
-.mobile-menu{display:none}
-.receipt-wrap{background:white;padding:25px;max-width:420px;margin:auto;color:#111}
-.receipt-wrap h2,.receipt-wrap p{text-align:center}
-.receipt-wrap h2{font-size:21px;margin:0 0 5px}
-.receipt-wrap p{font-size:12px;margin:5px 0}
-.receipt-wrap table{margin-top:18px}
-.receipt-wrap th,.receipt-wrap td{padding:9px 4px;font-size:11px}
-.receipt-total{text-align:right;font-weight:bold;margin-top:18px}
-.receipt-footer{text-align:center;font-size:11px;margin-top:25px}
-@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
-@media(max-width:700px){
-.sidebar{transform:translateX(-100%);transition:.2s}
-.sidebar.open{transform:translateX(0)}
-.main{margin-left:0}
-.mobile-menu{display:inline-block}
-.content{padding:15px 11px}
-.topbar{padding:0 12px}
-.header{align-items:flex-start;flex-direction:column}
-.search{width:100%}
-.settings{grid-template-columns:1fr}
+:root {
+  --navy:#102544;
+  --gold:#e6ae36;
+  --bg:#f2f5f9;
+  --white:#fff;
+  --green:#16864a;
+  --red:#c33d3d;
+  --muted:#697586;
 }
-@media print{
-body{background:white}
-body *{visibility:hidden!important}
-#receiptArea,#receiptArea *{visibility:visible!important}
-#receiptArea{position:absolute;left:0;top:0;width:100%;max-width:100%;padding:10px}
-.no-print{display:none!important}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:#172337;
+}
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.hidden { display:none !important; }
+.auth-wrap {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.auth-card {
+  background:white;
+  width:100%;
+  max-width:420px;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 8px 30px #10254418;
+}
+.brand {
+  text-align:center;
+  margin-bottom:22px;
+}
+.brand h1 { color:var(--navy); margin:0 0 7px; }
+.brand span { color:var(--gold); }
+.brand p { color:var(--muted); margin:0; font-size:14px; }
+.auth-tabs {
+  display:flex;
+  gap:8px;
+  margin-bottom:20px;
+}
+.auth-tabs button {
+  flex:1;
+  border:0;
+  padding:12px;
+  border-radius:8px;
+  background:#edf1f6;
+  color:var(--navy);
+  font-weight:bold;
+}
+.auth-tabs button.active {
+  background:var(--navy);
+  color:white;
+}
+.field { margin-bottom:14px; }
+.field label {
+  display:block;
+  font-weight:bold;
+  font-size:13px;
+  margin-bottom:7px;
+}
+.field input, .field select {
+  width:100%;
+  padding:13px;
+  border:1px solid #d7dee8;
+  border-radius:8px;
+  background:white;
+  outline:none;
+}
+.field input:focus, .field select:focus {
+  border-color:var(--gold);
+}
+.primary {
+  background:var(--gold);
+  color:#18243a;
+  border:0;
+  border-radius:8px;
+  padding:14px;
+  width:100%;
+  font-weight:bold;
+}
+.secondary {
+  background:var(--navy);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:11px 14px;
+  font-weight:bold;
+}
+.danger {
+  background:#fff0f0;
+  color:var(--red);
+  border:0;
+  padding:9px 12px;
+  border-radius:7px;
+}
+.small-btn {
+  border:0;
+  border-radius:7px;
+  padding:8px 10px;
+  background:#edf1f6;
+  color:var(--navy);
+  font-weight:bold;
+}
+.message {
+  padding:11px;
+  border-radius:8px;
+  margin-bottom:13px;
+  font-size:14px;
+  display:none;
+}
+.message.error { display:block; background:#fff0f0; color:#a72b2b; }
+.message.success { display:block; background:#e9f8ef; color:#176b3d; }
+
+#app { min-height:100vh; }
+.topbar {
+  background:var(--navy);
+  color:white;
+  padding:18px 16px;
+}
+.topbar-inner {
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.shop-title { font-size:21px; font-weight:bold; }
+.shop-phone { color:#dce4ef; font-size:13px; margin-top:5px; }
+.logout {
+  border:1px solid #ffffff66;
+  color:white;
+  background:transparent;
+  padding:9px 12px;
+  border-radius:7px;
+}
+.nav {
+  background:white;
+  display:flex;
+  gap:5px;
+  overflow-x:auto;
+  padding:10px;
+  border-bottom:1px solid #e3e8ef;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.nav button {
+  flex:0 0 auto;
+  padding:11px 13px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--navy);
+  font-weight:bold;
+  font-size:13px;
+}
+.nav button.active {
+  background:var(--navy);
+  color:white;
+}
+.container {
+  max-width:1100px;
+  margin:20px auto;
+  padding:0 14px 35px;
+}
+.panel {
+  background:white;
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 14px #1025440b;
+}
+.panel h2 { margin:0 0 16px; color:var(--navy); font-size:19px; }
+.panel h3 { margin:0 0 12px; color:var(--navy); }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.stat {
+  background:white;
+  padding:16px;
+  border-radius:12px;
+  box-shadow:0 3px 14px #1025440b;
+}
+.stat p { color:var(--muted); margin:0 0 8px; font-size:13px; }
+.stat strong { color:var(--navy); font-size:21px; }
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.form-grid .field { margin:0; }
+.full { grid-column:1/-1; }
+.total-box {
+  background:#f0f5fb;
+  border-radius:10px;
+  padding:15px;
+  margin:15px 0;
+}
+.total-line {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+}
+.total-line strong { color:var(--navy); }
+.change {
+  background:#e7f7ed;
+  color:var(--green);
+  padding:13px;
+  border-radius:8px;
+  font-weight:bold;
+  text-align:center;
+  margin-top:8px;
+}
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:480px; }
+th,td {
+  padding:12px 9px;
+  border-bottom:1px solid #e8edf2;
+  text-align:left;
+  font-size:13px;
+}
+th { color:var(--muted); background:#f8fafc; }
+.empty { color:var(--muted); text-align:center; padding:22px; }
+.receipt {
+  border:1px dashed #aab5c3;
+  padding:18px;
+  max-width:420px;
+  margin:15px auto 0;
+  background:white;
+  color:#111;
+}
+.receipt h3 { text-align:center; margin:0 0 5px; }
+.receipt p { text-align:center; font-size:12px; margin:4px 0; }
+.receipt hr { border:0; border-top:1px dashed #aaa; margin:12px 0; }
+.receipt-row {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:5px 0;
+  font-size:13px;
+}
+.receipt-actions {
+  display:flex;
+  gap:8px;
+  max-width:420px;
+  margin:10px auto;
+}
+.receipt-actions button { flex:1; }
+.notice {
+  background:#fff7e5;
+  border-left:4px solid var(--gold);
+  padding:12px;
+  border-radius:6px;
+  color:#6c5115;
+  font-size:13px;
+  line-height:1.5;
+}
+.muted { color:var(--muted); font-size:13px; line-height:1.6; }
+.action-row { display:flex; gap:8px; flex-wrap:wrap; }
+.action-row button { flex:1; }
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+@media(max-width:520px) {
+  .form-grid { grid-template-columns:1fr; }
+  .full { grid-column:auto; }
+  .container { margin-top:13px; }
+  .panel { padding:15px; }
+}
+@media print {
+  body * { visibility:hidden !important; }
+  #receiptArea, #receiptArea * { visibility:visible !important; }
+  #receiptArea {
+    display:block !important;
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+  }
+  .receipt-actions { display:none !important; }
 }
 </style>
 </head>
 <body>
 
-<!-- REGISTRATION AND LOGIN -->
-<section id="authScreen" class="auth">
-<div class="auth-card">
-<div class="auth-logo">📦 Stock<span>Pilot</span></div>
-<h2 id="authTitle">Register your shop</h2>
-<p id="authDescription">Create your shop account to start managing your business.</p>
-<form id="authForm">
-<div id="registerFields">
-<div class="field"><label>Shop name</label><input id="regShop" required maxlength="70" placeholder="e.g. Bright Star Shop"></div>
-<div class="field"><label>Shop phone number</label><input id="regPhone" required maxlength="25" placeholder="e.g. 0999 000 000"></div>
-<div class="field"><label>Your username</label><input id="regUser" required maxlength="35" autocomplete="username" placeholder="Choose a username"></div>
-<div class="field"><label>Password</label><input id="regPass" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
-<div class="field"><label>Confirm password</label><input id="regConfirm" type="password" required minlength="8" placeholder="Enter password again"></div>
-</div>
-<div id="loginFields" class="hidden">
-<div class="field"><label>Username</label><input id="loginUser" autocomplete="username"></div>
-<div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
-</div>
-<p id="authError" class="auth-error"></p>
-<button class="btn primary full" id="authSubmit" type="submit">Create shop account</button>
-</form>
-</div>
+<!-- ACCOUNT SCREEN -->
+<section id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">
+      <h1>Easy<span>Business</span></h1>
+      <p>Simple shop and sales management</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="active" type="button">Login</button>
+      <button id="registerTab" type="button">Create Shop</button>
+    </div>
+
+    <div id="authMessage" class="message"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input id="loginUsername" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="primary" type="submit">LOGIN TO SHOP</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label>Shop name</label>
+        <input id="newShopName" required maxlength="60" placeholder="Enter your shop name">
+      </div>
+      <div class="field">
+        <label>Shop phone number</label>
+        <input id="newShopPhone" required maxlength="25" placeholder="Enter shop phone">
+      </div>
+      <div class="field">
+        <label>Create username</label>
+        <input id="newUsername" required maxlength="30" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Create password</label>
+        <input id="newPassword" type="password" required minlength="4" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <input id="confirmPassword" type="password" required minlength="4" autocomplete="new-password">
+      </div>
+      <button class="primary" type="submit">CREATE SHOP</button>
+    </form>
+    <p class="muted" style="text-align:center;margin-top:18px">
+      Your shop information is saved in this browser on this device.
+    </p>
+  </div>
 </section>
 
 <!-- MAIN APPLICATION -->
-<div id="app" class="hidden">
-<aside class="sidebar" id="sidebar">
-<div class="brand">📦 <span id="sideShopName">StockPilot</span></div>
-<div class="nav">
-<div class="nav-label">WORKSPACE</div>
-<button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
-<button data-page="products">📦 &nbsp; Products</button>
-<button data-page="sales">🛒 &nbsp; Sales & Receipts</button>
-<button data-page="inventory">📋 &nbsp; Inventory</button>
-<div class="nav-label">MANAGEMENT</div>
-<button data-page="customers">👥 &nbsp; Customers</button>
-<button data-page="reports">📊 &nbsp; Reports</button>
-<button data-page="settings">⚙️ &nbsp; Settings</button>
-</div>
-</aside>
+<section id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="shop-title" id="headerShopName">My Shop</div>
+        <div class="shop-phone" id="headerShopPhone"></div>
+      </div>
+      <button class="logout" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </header>
 
-<main class="main">
-<header class="topbar">
-<div style="display:flex;align-items:center;gap:10px">
-<button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-<div><h2 id="topShopName">My Shop</h2><small id="dateText"></small></div>
-</div>
-<button class="btn secondary" onclick="logout()">Log out</button>
-</header>
-<div class="content" id="content"></div>
-</main>
-</div>
+  <nav class="nav">
+    <button class="active" data-page="workflow">Workflow</button>
+    <button data-page="products">Products</button>
+    <button data-page="history">Sales History</button>
+    <button data-page="payment">Payment</button>
+    <button data-page="guide">User Guide</button>
+    <button data-page="settings">Settings</button>
+  </nav>
 
-<!-- RECEIPT WINDOW -->
-<div id="receiptModal" class="auth hidden" style="position:fixed;inset:0;background:#111827bb;z-index:30;overflow:auto">
-<div style="background:white;width:100%;max-width:500px;padding:18px;border-radius:12px">
-<div class="no-print" style="display:flex;justify-content:space-between;gap:8px;margin-bottom:15px">
-<strong>Sale completed — Receipt</strong>
-<button class="btn secondary" onclick="closeReceipt()">Close</button>
-</div>
-<div id="receiptArea" class="receipt-wrap"></div>
-<div class="no-print" style="display:flex;gap:10px;margin-top:15px">
-<button class="btn primary full" onclick="window.print()">Print receipt</button>
-<button class="btn secondary full" onclick="closeReceipt()">Done</button>
-</div>
-</div>
-</div>
+  <main class="container">
 
-<div id="toast"></div>
+    <!-- WORKFLOW -->
+    <section id="page-workflow" class="page">
+      <div class="grid" style="margin-bottom:15px">
+        <div class="stat">
+          <p>Total products</p>
+          <strong id="statProducts">0</strong>
+        </div>
+        <div class="stat">
+          <p>Sales recorded</p>
+          <strong id="statSales">0</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>New Sale</h2>
+        <form id="saleForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Select product</label>
+              <select id="saleProduct" required>
+                <option value="">Choose a product</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Quantity</label>
+              <input id="saleQuantity" type="number" min="1" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label>Price per item (MK)</label>
+              <input id="salePrice" type="number" readonly>
+            </div>
+            <div class="field">
+              <label>Customer name (optional)</label>
+              <input id="customerName" maxlength="60" placeholder="Customer name">
+            </div>
+            <div class="field">
+              <label>Customer phone (optional)</label>
+              <input id="customerPhone" maxlength="25" placeholder="Customer phone">
+            </div>
+            <div class="field full">
+              <label>Cash received (MK)</label>
+              <input id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount received" required>
+            </div>
+          </div>
+
+          <div class="total-box">
+            <div class="total-line">
+              <span>Total amount</span>
+              <strong id="saleTotal">MK 0.00</strong>
+            </div>
+            <div class="total-line">
+              <span>Cash received</span>
+              <strong id="cashDisplay">MK 0.00</strong>
+            </div>
+            <div class="change" id="changeDisplay">Change: MK 0.00</div>
+          </div>
+          <button class="primary" type="submit">COMPLETE SALE</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Receipt</h2>
+        <div id="receiptArea">
+          <p class="empty">Your completed sale receipt will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="page-products" class="page hidden">
+      <div class="panel">
+        <h2 id="productFormTitle">Add Product</h2>
+        <form id="productForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Product name</label>
+              <input id="productName" required maxlength="60" placeholder="Product name">
+            </div>
+            <div class="field">
+              <label>Price (MK)</label>
+              <input id="productPrice" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div class="field">
+              <label>Stock quantity</label>
+              <input id="productStock" type="number" min="0" step="1" required>
+            </div>
+            <div class="field">
+              <label>Category (optional)</label>
+              <input id="productCategory" maxlength="40" placeholder="e.g. Drinks">
+            </div>
+          </div>
+          <div class="action-row" style="margin-top:15px">
+            <button class="primary" id="saveProductBtn" type="submit">ADD PRODUCT</button>
+            <button class="secondary hidden" id="cancelEditBtn" type="button">CANCEL</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Product List</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+          </table>
+        </div>
+        <div id="productEmpty" class="empty">No products added yet.</div>
+      </div>
+    </section>
+
+    <!-- SALES HISTORY -->
+    <section id="page-history" class="page hidden">
+      <div class="panel">
+        <h2>Sales History</h2>
+        <div class="grid" style="margin-bottom:15px">
+          <div class="stat">
+            <p>Total sales value</p>
+            <strong id="historyTotal">MK 0.00</strong>
+          </div>
+          <div class="stat">
+            <p>Number of sales</p>
+            <strong id="historyCount">0</strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Receipt</th><th>Date</th><th>Product</th><th>Total</th></tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" class="empty">No sales recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- PAYMENT -->
+    <section id="page-payment" class="page hidden">
+      <div class="panel">
+        <h2>Payment Information</h2>
+        <p>Welcome to EasyBusiness.</p>
+        <div class="notice">
+          This version is a prototype. No subscription payment is being collected or verified through this website.
+        </div>
+        <p class="muted">If a subscription service is introduced later, its payment amount, payment number and terms should be clearly displayed and verified securely.</p>
+      </div>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="page-guide" class="page hidden">
+      <div class="panel">
+        <h2>How to Use EasyBusiness</h2>
+        <h3>1. Add products</h3>
+        <p class="muted">Open Products. Enter the product name, price and stock quantity, then select Add Product.</p>
+        <h3>2. Make a sale</h3>
+        <p class="muted">Open Workflow. Select a product and quantity. Enter the cash received. The website calculates the total and change.</p>
+        <h3>3. Complete a sale</h3>
+        <p class="muted">Press Complete Sale. The stock is reduced and a receipt appears below the form.</p>
+        <h3>4. Check your records</h3>
+        <p class="muted">Open Sales History to see previous sales.</p>
+        <h3>5. Manage your shop</h3>
+        <p class="muted">Open Settings to change your shop details or password.</p>
+        <div class="notice">Keep a separate backup of important business records. Clearing browser data may remove information stored by this prototype.</div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="page-settings" class="page hidden">
+      <div class="panel">
+        <h2>Shop Settings</h2>
+        <form id="settingsForm">
+          <div class="field">
+            <label>Shop name</label>
+            <input id="settingsShopName" required maxlength="60">
+          </div>
+          <div class="field">
+            <label>Shop phone number</label>
+            <input id="settingsShopPhone" required maxlength="25">
+          </div>
+          <button class="primary" type="submit">SAVE SHOP DETAILS</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Change Password</h2>
+        <form id="passwordForm">
+          <div class="field">
+            <label>Current password</label>
+            <input id="currentPassword" type="password" required>
+          </div>
+          <div class="field">
+            <label>New password</label>
+            <input id="newPasswordSetting" type="password" minlength="4" required>
+          </div>
+          <div class="field">
+            <label>Confirm new password</label>
+            <input id="confirmNewPassword" type="password" minlength="4" required>
+          </div>
+          <button class="primary" type="submit">CHANGE PASSWORD</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Account</h2>
+        <p class="muted">Logging out will return you to the login page. Your shop records remain saved in this browser.</p>
+        <button class="secondary" id="settingsLogout" type="button">LOG OUT</button>
+      </div>
+    </section>
+
+  </main>
+  <footer>EasyBusiness · Shop management prototype</footer>
+</section>
 
 <script>
-'use strict';
+"use strict";
 
-const $=id=>document.getElementById(id);
-const KEY='stockpilot_business_v2';
+/* STORAGE */
+const ACCOUNT_KEY = "easybusiness_account_v2";
+const DATA_KEY = "easybusiness_data_v2";
+const SESSION_KEY = "easybusiness_session_v2";
 
-let db=null;
-let loggedIn=false;
-let currentPage='dashboard';
-let lastReceipt=null;
+const $ = id => document.getElementById(id);
 
-function freshDB(){
-return {shop:{name:'',phone:'',username:'',passwordHash:''},products:[],sales:[],customers:[]};
-}
-function loadDB(){
-try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}
-}
-function saveDB(){
-localStorage.setItem(KEY,JSON.stringify(db));
-}
-function esc(value){
-return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function money(n){
-return new Intl.NumberFormat('en-MW',{style:'currency',currency:'MWK',maximumFractionDigits:0}).format(Number(n)||0);
-}
-function toast(message){
-$('toast').textContent=message;
-$('toast').className='toast';
-clearTimeout(window.toastTimer);
-window.toastTimer=setTimeout(()=>$('toast').className='',2800);
-}
-function makeId(prefix){
-return prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-}
-async function hashPassword(password){
-if(!crypto.subtle)throw new Error('Secure password storage requires HTTPS. Open this site through GitHub Pages.');
-const data=new TextEncoder().encode(password);
-const hash=await crypto.subtle.digest('SHA-256',data);
-return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+function readJSON(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch (error) {
+    return fallback;
+  }
 }
 
-function showAuth(register){
-$('authScreen').classList.remove('hidden');
-$('app').classList.add('hidden');
-$('registerFields').classList.toggle('hidden',!register);
-$('loginFields').classList.toggle('hidden',register);
-$('authTitle').textContent=register?'Register your shop':'Welcome back';
-$('authDescription').textContent=register?'Create your shop account to start managing your business.':'Log in to access your shop management system.';
-$('authSubmit').textContent=register?'Create shop account':'Log in';
-$('authError').textContent='';
-}
-async function handleAuth(event){
-event.preventDefault();
-$('authError').textContent='';
-try{
-if(!db){
-const shop=$('regShop').value.trim();
-const phone=$('regPhone').value.trim();
-const username=$('regUser').value.trim();
-const password=$('regPass').value;
-const confirmPassword=$('regConfirm').value;
-if(!shop||!phone||!username){throw new Error('Complete all shop details.')}
-if(password.length<8){throw new Error('Password must contain at least 8 characters.')}
-if(password!==confirmPassword){throw new Error('Passwords do not match.')}
-db=freshDB();
-db.shop={name:shop,phone,username,passwordHash:await hashPassword(password)};
-saveDB();
-loggedIn=true;
-openApp();
-toast('Your shop account has been created.');
-}else{
-const username=$('loginUser').value.trim();
-const password=$('loginPass').value;
-const hash=await hashPassword(password);
-if(username!==db.shop.username||hash!==db.shop.passwordHash){
-throw new Error('Incorrect username or password.');
-}
-loggedIn=true;
-openApp();
-}
-}catch(error){
-$('authError').textContent=error.message||'Something went wrong.';
-}
-}
-$('authForm').addEventListener('submit',handleAuth);
-
-function openApp(){
-if(!loggedIn||!db)return;
-$('authScreen').classList.add('hidden');
-$('app').classList.remove('hidden');
-$('topShopName').textContent=db.shop.name;
-$('sideShopName').textContent=db.shop.name;
-$('dateText').textContent=new Date().toLocaleDateString();
-go('dashboard');
-}
-function logout(){
-loggedIn=false;
-$('loginUser').value='';
-$('loginPass').value='';
-showAuth(false);
-}
-function go(name){
-if(!loggedIn)return;
-currentPage=name;
-$('sidebar').classList.remove('open');
-document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-$('content').innerHTML=renderPage();
-}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-
-function pageHeader(title,description,action=''){
-return `<div class="header"><div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
-}
-function stat(label,value,note=''){
-return `<div class="stat"><label>${label}</label><h2>${value}</h2><small>${note}</small></div>`;
-}
-function status(p){
-if(p.qty<=0)return '<span class="status out">Out of stock</span>';
-if(p.qty<=p.min)return '<span class="status low">Low stock</span>';
-return '<span class="status good">In stock</span>';
-}
-function renderPage(){
-switch(currentPage){
-case 'dashboard':return dashboard();
-case 'products':return productsPage();
-case 'sales':return salesPage();
-case 'inventory':return inventoryPage();
-case 'customers':return customersPage();
-case 'reports':return reportsPage();
-case 'settings':return settingsPage();
-default:return dashboard();
-}
+function saveJSON(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
 }
 
-function dashboard(){
-const products=db.products,sales=db.sales;
-const stockValue=products.reduce((a,p)=>a+p.qty*p.cost,0);
-const revenue=sales.reduce((a,s)=>a+s.total,0);
-const today=new Date().toDateString();
-const todaySales=sales.filter(s=>new Date(s.date).toDateString()===today);
-const low=products.filter(p=>p.qty<=p.min);
-return pageHeader('Business dashboard','Welcome to '+esc(db.shop.name)+'. Here is your business summary.',
-'<button class="btn primary" onclick="addProduct()">+ Add product</button>')+
-`<div class="stats">
-${stat('Total products',products.length,'Products registered')}
-${stat('Stock value',money(stockValue),'Based on purchase cost')}
-${stat('Total sales',money(revenue),'All recorded transactions')}
-${stat("Today's sales",money(todaySales.reduce((a,s)=>a+s.total,0)),todaySales.length+' transactions')}
-</div>
-<div class="grid">
-<div class="panel"><div class="panel-head"><h3>Recent sales</h3><button class="btn secondary" onclick="go('sales')">View all</button></div>
-<div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Customer</th><th>Total</th><th>Date</th></tr></thead><tbody>
-${sales.slice(-5).reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${new Date(s.date).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No sales yet.</td></tr>'}
-</tbody></table></div></div>
-<div class="panel"><div class="panel-head"><h3>Stock alerts</h3><span class="status ${low.length?'low':'good'}">${low.length} alerts</span></div><div class="panel-body">
-${low.slice(0,8).map(p=>`<div class="alert"><span>${esc(p.name)}</span><strong>${p.qty} left</strong></div>`).join('')||'<div class="empty">All stock levels look good.</div>'}
-</div></div></div>
-<div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="panel-body" style="display:flex;gap:9px;flex-wrap:wrap">
-<button class="btn primary" onclick="addProduct()">+ Add product</button>
-<button class="btn secondary" onclick="recordSale()">+ Record sale</button>
-<button class="btn secondary" onclick="addCustomer()">+ Add customer</button>
-<button class="btn secondary" onclick="backupData()">Download backup</button>
-</div></div>`;
+function money(value) {
+  return "MK " + Number(value || 0).toLocaleString("en-US", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
 }
 
-function productsPage(){
-return pageHeader('Products','Add products and manage their prices and quantities.',
-'<button class="btn primary" onclick="addProduct()">+ Add product</button>')+
-`<div class="panel"><div class="panel-head"><h3>Product catalogue (${db.products.length})</h3><input class="search" id="productSearch" placeholder="Search products..." oninput="filterProducts()"></div>
-<div class="table-wrap"><table><thead><tr><th>Product</th><th>Code</th><th>Cost</th><th>Selling price</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows">${productRows(db.products)}</tbody></table></div></div>`;
-}
-function productRows(list){
-return list.map(p=>`<tr>
-<td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty}</td><td>${status(p)}</td>
-<td><button class="action" onclick="editProduct('${p.id}')">Edit</button><button class="action" onclick="deleteProduct('${p.id}')">Delete</button></td>
-</tr>`).join('')||'<tr><td colspan="7" class="empty">No products added yet.</td></tr>';
-}
-function filterProducts(){
-const q=$('productSearch').value.toLowerCase();
-$('productRows').innerHTML=productRows(db.products.filter(p=>(p.name+' '+p.sku).toLowerCase().includes(q)));
-}
-function addProduct(id=null){
-const old=id?db.products.find(p=>p.id===id):null;
-const name=prompt('Product name:',old?.name||'');
-if(name===null)return;
-if(!name.trim()){toast('Enter a product name.');return}
-const sku=prompt('Product code / SKU:',old?.sku||'SKU-'+Date.now().toString().slice(-6));
-if(sku===null)return;
-const cost=Number(prompt('Purchase cost in MWK:',old?.cost??0));
-if(!Number.isFinite(cost)||cost<0){toast('Enter a valid purchase cost.');return}
-const price=Number(prompt('Selling price in MWK:',old?.price??0));
-if(!Number.isFinite(price)||price<0){toast('Enter a valid selling price.');return}
-let qty=old?old.qty:Number(prompt('Opening quantity:',0));
-if(!Number.isInteger(qty)||qty<0){toast('Enter a valid quantity.');return}
-const min=Number(prompt('Low-stock warning level:',old?.min??5));
-if(!Number.isInteger(min)||min<0){toast('Enter a valid stock warning level.');return}
-if(db.products.some(p=>p.sku.toLowerCase()===sku.trim().toLowerCase()&&p.id!==id)){
-toast('That product code is already being used.');return;
-}
-const product={id:id||makeId('PROD'),name:name.trim(),sku:sku.trim(),cost,price,qty,min};
-if(old)db.products=db.products.map(p=>p.id===id?product:p);
-else db.products.push(product);
-saveDB();go('products');toast('Product saved.');
-}
-function editProduct(id){addProduct(id)}
-function deleteProduct(id){
-if(!confirm('Delete this product?'))return;
-if(db.sales.some(s=>s.items.some(i=>i.id===id))){toast('This product is in sales history. Keep it to preserve your records.');return}
-db.products=db.products.filter(p=>p.id!==id);
-saveDB();go('products');toast('Product deleted.');
+function showMessage(text, type) {
+  const box = $("authMessage");
+  box.textContent = text;
+  box.className = "message " + type;
 }
 
-function recordSale(){
-const available=db.products.filter(p=>p.qty>0);
-if(!available.length){toast('Add products with available stock first.');return}
-const productOptions=available.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${p.qty} available</option>`).join('');
-const customerOptions=db.customers.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-const content=`
-<div class="field"><label>Customer</label><input id="saleCustomer" list="customerList" placeholder="Walk-in customer"><datalist id="customerList">${db.customers.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
-<div class="field"><label>Product</label><select id="saleProduct" onchange="salePriceUpdate()">${productOptions}</select></div>
-<div class="field"><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
-<div class="field"><label>Selling price per item (MWK)</label><input id="salePrice" type="number" min="0"></div>
-<div class="field"><label>Payment method</label><select id="salePayment"><option>Cash</option><option>Mobile Money</option><option>Bank transfer</option><option>Other
+function clearMessage() {
+  const box = $("authMessage");
+  box.textContent = "";
+  box.className = "message";
+}
+
+function getAccount() {
+  return readJSON(ACCOUNT_KEY, null);
+}
+
+function getData() {
+  return readJSON(DATA_KEY, {products:[], sales:[], nextReceipt:1});
+}
+
+function saveData(data) {
+  saveJSON(DATA_KEY, data);
+}
+
+/* AUTHENTICATION SCREEN */
+function setAuthMode(mode) {
+  clearMessage();
+  const registering = mode === "register";
+  $("registerForm").classList.toggle("hidden", !registering);
+  $("loginForm").classList.toggle("hidden", registering);
+  $("registerTab").classList.toggle("active", registering);
+  $("loginTab").classList.toggle("active", !registering);
+}
+
+$("loginTab").addEventListener("click", () => setAuthMode("login"));
+$("registerTab").addEventListener("click", () => setAuthMode("register"));
+
+$("registerForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  clearMessage();
+
+  try {
+    if (getAccount()) {
+      showMessage("A shop account already exists in this browser. Please log in.", "error");
+      return;
+    }
+
+    const shopName = $("newShopName").value.trim();
+    const shopPhone = $("newShopPhone").value.trim();
+    const username = $("newUsername").value.trim();
+    const password = $("newPassword").value;
+    const confirm = $("confirmPassword").value;
+
+    if (!shopName || !shopPhone || !username || !password) {
+      showMessage("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (password.length < 4) {
+      showMessage("Your password must have at least 4 characters.", "error");
+      return;
+    }
+
+    if (password !== confirm) {
+      showMessage("The passwords do not match.", "error");
+      return;
+    }
+
+    const account = {
+      shopName,
+      shopPhone,
+      username:username.toLowerCase(),
+      password
+    };
+
+    saveJSON(ACCOUNT_KEY, account);
+    saveJSON(DATA_KEY, {products:[], sales:[], nextReceipt:1});
+    sessionStorage.setItem(SESSION_KEY, "yes");
+
+    openApp();
+  } catch (error) {
+    showMessage("Could not create the shop. Please check browser storage and try again.", "error");
+  }
+});
+
+$("loginForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  clearMessag
