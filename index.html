@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockPilot Business</title>
+<style>
+:root{--primary:#635bff;--dark:#172033;--bg:#f4f6fb;--muted:#788196;--line:#e7eaf0;--green:#119b70;--red:#df4752}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#171e35,#5148c8)}
+.auth-card{background:white;width:100%;max-width:430px;padding:30px;border-radius:15px;box-shadow:0 15px 50px #0003}
+.auth-logo{text-align:center;font-size:27px;font-weight:bold;margin-bottom:8px}
+.auth-logo span{color:var(--primary)}
+.auth-card h2{text-align:center;font-size:20px;margin:18px 0 8px}
+.auth-card p{text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}
+.field label{font-size:12px;font-weight:bold}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px}
+.btn{border:0;padding:11px 15px;border-radius:7px;font-size:12px;font-weight:bold}
+.primary{background:var(--primary);color:white}
+.secondary{background:white;border:1px solid var(--line);color:var(--dark)}
+.danger{background:#fff0f0;color:var(--red)}
+.full{width:100%}
+.auth-error{color:var(--red)!important;min-height:18px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:#151d30;color:white;padding:22px 15px;z-index:5;overflow:auto}
+.brand{font-size:21px;font-weight:bold;margin:8px 8px 28px;line-height:1.4}
+.brand span{color:#aaa3ff}
+.nav-label{font-size:10px;color:#8d98ae;margin:23px 10px 9px;letter-spacing:1.5px}
+.nav button{width:100%;border:0;background:none;color:#bac3d3;padding:13px 12px;text-align:left;border-radius:8px;margin:2px 0;font-size:13px}
+.nav button.active,.nav button:hover{background:#303451;color:white}
+.main{margin-left:235px;min-height:100vh}
+.topbar{height:70px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:3}
+.topbar h2{font-size:18px;margin:0}
+.topbar small{color:var(--muted)}
+.content{padding:25px;max-width:1500px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.header h1{font-size:24px;margin:0}
+.header p{font-size:12px;color:var(--muted);margin-top:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat,.panel,.setting{background:white;border:1px solid var(--line);border-radius:11px}
+.stat{padding:18px}
+.stat label{color:var(--muted);font-size:12px}
+.stat h2{font-size:22px;margin:13px 0 4px;overflow-wrap:anywhere}
+.stat small{font-size:11px;color:var(--muted)}
+.panel{margin-bottom:18px;overflow:hidden}
+.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head h3{font-size:14px;margin:0}
+.panel-body{padding:18px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;background:#f8f9fb;padding:12px;font-size:10px;color:var(--muted);text-transform:uppercase}
+td{padding:12px;border-bottom:1px solid #f0f1f4;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold}
+.good{background:#e7f8f0;color:#13845e}
+.low{background:#fff4dd;color:#b27a13}
+.out{background:#ffeded;color:#d3444b}
+.action{padding:6px 8px;background:white;border:1px solid var(--line);border-radius:5px;margin-right:3px;font-size:11px}
+.search{padding:9px;border:1px solid var(--line);border-radius:7px;width:210px}
+.alert{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.setting{padding:19px}
+.setting h3{font-size:14px}
+.setting p{font-size:12px;color:var(--muted);line-height:1.6}
+.toast{position:fixed;bottom:20px;right:20px;background:#172033;color:white;padding:13px 18px;border-radius:8px;font-size:12px;z-index:50}
+.mobile-menu{display:none}
+.receipt-wrap{background:white;padding:25px;max-width:420px;margin:auto;color:#111}
+.receipt-wrap h2,.receipt-wrap p{text-align:center}
+.receipt-wrap h2{font-size:21px;margin:0 0 5px}
+.receipt-wrap p{font-size:12px;margin:5px 0}
+.receipt-wrap table{margin-top:18px}
+.receipt-wrap th,.receipt-wrap td{padding:9px 4px;font-size:11px}
+.receipt-total{text-align:right;font-weight:bold;margin-top:18px}
+.receipt-footer{text-align:center;font-size:11px;margin-top:25px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.2s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.mobile-menu{display:inline-block}
+.content{padding:15px 11px}
+.topbar{padding:0 12px}
+.header{align-items:flex-start;flex-direction:column}
+.search{width:100%}
+.settings{grid-template-columns:1fr}
+}
+@media print{
+body{background:white}
+body *{visibility:hidden!important}
+#receiptArea,#receiptArea *{visibility:visible!important}
+#receiptArea{position:absolute;left:0;top:0;width:100%;max-width:100%;padding:10px}
+.no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- REGISTRATION AND LOGIN -->
+<section id="authScreen" class="auth">
+<div class="auth-card">
+<div class="auth-logo">📦 Stock<span>Pilot</span></div>
+<h2 id="authTitle">Register your shop</h2>
+<p id="authDescription">Create your shop account to start managing your business.</p>
+<form id="authForm">
+<div id="registerFields">
+<div class="field"><label>Shop name</label><input id="regShop" required maxlength="70" placeholder="e.g. Bright Star Shop"></div>
+<div class="field"><label>Shop phone number</label><input id="regPhone" required maxlength="25" placeholder="e.g. 0999 000 000"></div>
+<div class="field"><label>Your username</label><input id="regUser" required maxlength="35" autocomplete="username" placeholder="Choose a username"></div>
+<div class="field"><label>Password</label><input id="regPass" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+<div class="field"><label>Confirm password</label><input id="regConfirm" type="password" required minlength="8" placeholder="Enter password again"></div>
+</div>
+<div id="loginFields" class="hidden">
+<div class="field"><label>Username</label><input id="loginUser" autocomplete="username"></div>
+<div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+</div>
+<p id="authError" class="auth-error"></p>
+<button class="btn primary full" id="authSubmit" type="submit">Create shop account</button>
+</form>
+</div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<div id="app" class="hidden">
+<aside class="sidebar" id="sidebar">
+<div class="brand">📦 <span id="sideShopName">StockPilot</span></div>
+<div class="nav">
+<div class="nav-label">WORKSPACE</div>
+<button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+<button data-page="products">📦 &nbsp; Products</button>
+<button data-page="sales">🛒 &nbsp; Sales & Receipts</button>
+<button data-page="inventory">📋 &nbsp; Inventory</button>
+<div class="nav-label">MANAGEMENT</div>
+<button data-page="customers">👥 &nbsp; Customers</button>
+<button data-page="reports">📊 &nbsp; Reports</button>
+<button data-page="settings">⚙️ &nbsp; Settings</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:10px">
+<button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+<div><h2 id="topShopName">My Shop</h2><small id="dateText"></small></div>
+</div>
+<button class="btn secondary" onclick="logout()">Log out</button>
+</header>
+<div class="content" id="content"></div>
+</main>
+</div>
+
+<!-- RECEIPT WINDOW -->
+<div id="receiptModal" class="auth hidden" style="position:fixed;inset:0;background:#111827bb;z-index:30;overflow:auto">
+<div style="background:white;width:100%;max-width:500px;padding:18px;border-radius:12px">
+<div class="no-print" style="display:flex;justify-content:space-between;gap:8px;margin-bottom:15px">
+<strong>Sale completed — Receipt</strong>
+<button class="btn secondary" onclick="closeReceipt()">Close</button>
+</div>
+<div id="receiptArea" class="receipt-wrap"></div>
+<div class="no-print" style="display:flex;gap:10px;margin-top:15px">
+<button class="btn primary full" onclick="window.print()">Print receipt</button>
+<button class="btn secondary full" onclick="closeReceipt()">Done</button>
+</div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const KEY='stockpilot_business_v2';
+
+let db=null;
+let loggedIn=false;
+let currentPage='dashboard';
+let lastReceipt=null;
+
+function freshDB(){
+return {shop:{name:'',phone:'',username:'',passwordHash:''},products:[],sales:[],customers:[]};
+}
+function loadDB(){
+try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}
+}
+function saveDB(){
+localStorage.setItem(KEY,JSON.stringify(db));
+}
+function esc(value){
+return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(n){
+return new Intl.NumberFormat('en-MW',{style:'currency',currency:'MWK',maximumFractionDigits:0}).format(Number(n)||0);
+}
+function toast(message){
+$('toast').textContent=message;
+$('toast').className='toast';
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>$('toast').className='',2800);
+}
+function makeId(prefix){
+return prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+}
+async function hashPassword(password){
+if(!crypto.subtle)throw new Error('Secure password storage requires HTTPS. Open this site through GitHub Pages.');
+const data=new TextEncoder().encode(password);
+const hash=await crypto.subtle.digest('SHA-256',data);
+return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function showAuth(register){
+$('authScreen').classList.remove('hidden');
+$('app').classList.add('hidden');
+$('registerFields').classList.toggle('hidden',!register);
+$('loginFields').classList.toggle('hidden',register);
+$('authTitle').textContent=register?'Register your shop':'Welcome back';
+$('authDescription').textContent=register?'Create your shop account to start managing your business.':'Log in to access your shop management system.';
+$('authSubmit').textContent=register?'Create shop account':'Log in';
+$('authError').textContent='';
+}
+async function handleAuth(event){
+event.preventDefault();
+$('authError').textContent='';
+try{
+if(!db){
+const shop=$('regShop').value.trim();
+const phone=$('regPhone').value.trim();
+const username=$('regUser').value.trim();
+const password=$('regPass').value;
+const confirmPassword=$('regConfirm').value;
+if(!shop||!phone||!username){throw new Error('Complete all shop details.')}
+if(password.length<8){throw new Error('Password must contain at least 8 characters.')}
+if(password!==confirmPassword){throw new Error('Passwords do not match.')}
+db=freshDB();
+db.shop={name:shop,phone,username,passwordHash:await hashPassword(password)};
+saveDB();
+loggedIn=true;
+openApp();
+toast('Your shop account has been created.');
+}else{
+const username=$('loginUser').value.trim();
+const password=$('loginPass').value;
+const hash=await hashPassword(password);
+if(username!==db.shop.username||hash!==db.shop.passwordHash){
+throw new Error('Incorrect username or password.');
+}
+loggedIn=true;
+openApp();
+}
+}catch(error){
+$('authError').textContent=error.message||'Something went wrong.';
+}
+}
+$('authForm').addEventListener('submit',handleAuth);
+
+function openApp(){
+if(!loggedIn||!db)return;
+$('authScreen').classList.add('hidden');
+$('app').classList.remove('hidden');
+$('topShopName').textContent=db.shop.name;
+$('sideShopName').textContent=db.shop.name;
+$('dateText').textContent=new Date().toLocaleDateString();
+go('dashboard');
+}
+function logout(){
+loggedIn=false;
+$('loginUser').value='';
+$('loginPass').value='';
+showAuth(false);
+}
+function go(name){
+if(!loggedIn)return;
+currentPage=name;
+$('sidebar').classList.remove('open');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+$('content').innerHTML=renderPage();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+
+function pageHeader(title,description,action=''){
+return `<div class="header"><div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+}
+function stat(label,value,note=''){
+return `<div class="stat"><label>${label}</label><h2>${value}</h2><small>${note}</small></div>`;
+}
+function status(p){
+if(p.qty<=0)return '<span class="status out">Out of stock</span>';
+if(p.qty<=p.min)return '<span class="status low">Low stock</span>';
+return '<span class="status good">In stock</span>';
+}
+function renderPage(){
+switch(currentPage){
+case 'dashboard':return dashboard();
+case 'products':return productsPage();
+case 'sales':return salesPage();
+case 'inventory':return inventoryPage();
+case 'customers':return customersPage();
+case 'reports':return reportsPage();
+case 'settings':return settingsPage();
+default:return dashboard();
+}
+}
+
+function dashboard(){
+const products=db.products,sales=db.sales;
+const stockValue=products.reduce((a,p)=>a+p.qty*p.cost,0);
+const revenue=sales.reduce((a,s)=>a+s.total,0);
+const today=new Date().toDateString();
+const todaySales=sales.filter(s=>new Date(s.date).toDateString()===today);
+const low=products.filter(p=>p.qty<=p.min);
+return pageHeader('Business dashboard','Welcome to '+esc(db.shop.name)+'. Here is your business summary.',
+'<button class="btn primary" onclick="addProduct()">+ Add product</button>')+
+`<div class="stats">
+${stat('Total products',products.length,'Products registered')}
+${stat('Stock value',money(stockValue),'Based on purchase cost')}
+${stat('Total sales',money(revenue),'All recorded transactions')}
+${stat("Today's sales",money(todaySales.reduce((a,s)=>a+s.total,0)),todaySales.length+' transactions')}
+</div>
+<div class="grid">
+<div class="panel"><div class="panel-head"><h3>Recent sales</h3><button class="btn secondary" onclick="go('sales')">View all</button></div>
+<div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Customer</th><th>Total</th><th>Date</th></tr></thead><tbody>
+${sales.slice(-5).reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${new Date(s.date).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No sales yet.</td></tr>'}
+</tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h3>Stock alerts</h3><span class="status ${low.length?'low':'good'}">${low.length} alerts</span></div><div class="panel-body">
+${low.slice(0,8).map(p=>`<div class="alert"><span>${esc(p.name)}</span><strong>${p.qty} left</strong></div>`).join('')||'<div class="empty">All stock levels look good.</div>'}
+</div></div></div>
+<div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="panel-body" style="display:flex;gap:9px;flex-wrap:wrap">
+<button class="btn primary" onclick="addProduct()">+ Add product</button>
+<button class="btn secondary" onclick="recordSale()">+ Record sale</button>
+<button class="btn secondary" onclick="addCustomer()">+ Add customer</button>
+<button class="btn secondary" onclick="backupData()">Download backup</button>
+</div></div>`;
+}
+
+function productsPage(){
+return pageHeader('Products','Add products and manage their prices and quantities.',
+'<button class="btn primary" onclick="addProduct()">+ Add product</button>')+
+`<div class="panel"><div class="panel-head"><h3>Product catalogue (${db.products.length})</h3><input class="search" id="productSearch" placeholder="Search products..." oninput="filterProducts()"></div>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Code</th><th>Cost</th><th>Selling price</th><th>Quantity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows">${productRows(db.products)}</tbody></table></div></div>`;
+}
+function productRows(list){
+return list.map(p=>`<tr>
+<td><strong>${esc(p.name)}</strong></td><td>${esc(p.sku)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty}</td><td>${status(p)}</td>
+<td><button class="action" onclick="editProduct('${p.id}')">Edit</button><button class="action" onclick="deleteProduct('${p.id}')">Delete</button></td>
+</tr>`).join('')||'<tr><td colspan="7" class="empty">No products added yet.</td></tr>';
+}
+function filterProducts(){
+const q=$('productSearch').value.toLowerCase();
+$('productRows').innerHTML=productRows(db.products.filter(p=>(p.name+' '+p.sku).toLowerCase().includes(q)));
+}
+function addProduct(id=null){
+const old=id?db.products.find(p=>p.id===id):null;
+const name=prompt('Product name:',old?.name||'');
+if(name===null)return;
+if(!name.trim()){toast('Enter a product name.');return}
+const sku=prompt('Product code / SKU:',old?.sku||'SKU-'+Date.now().toString().slice(-6));
+if(sku===null)return;
+const cost=Number(prompt('Purchase cost in MWK:',old?.cost??0));
+if(!Number.isFinite(cost)||cost<0){toast('Enter a valid purchase cost.');return}
+const price=Number(prompt('Selling price in MWK:',old?.price??0));
+if(!Number.isFinite(price)||price<0){toast('Enter a valid selling price.');return}
+let qty=old?old.qty:Number(prompt('Opening quantity:',0));
+if(!Number.isInteger(qty)||qty<0){toast('Enter a valid quantity.');return}
+const min=Number(prompt('Low-stock warning level:',old?.min??5));
+if(!Number.isInteger(min)||min<0){toast('Enter a valid stock warning level.');return}
+if(db.products.some(p=>p.sku.toLowerCase()===sku.trim().toLowerCase()&&p.id!==id)){
+toast('That product code is already being used.');return;
+}
+const product={id:id||makeId('PROD'),name:name.trim(),sku:sku.trim(),cost,price,qty,min};
+if(old)db.products=db.products.map(p=>p.id===id?product:p);
+else db.products.push(product);
+saveDB();go('products');toast('Product saved.');
+}
+function editProduct(id){addProduct(id)}
+function deleteProduct(id){
+if(!confirm('Delete this product?'))return;
+if(db.sales.some(s=>s.items.some(i=>i.id===id))){toast('This product is in sales history. Keep it to preserve your records.');return}
+db.products=db.products.filter(p=>p.id!==id);
+saveDB();go('products');toast('Product deleted.');
+}
+
+function recordSale(){
+const available=db.products.filter(p=>p.qty>0);
+if(!available.length){toast('Add products with available stock first.');return}
+const productOptions=available.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${p.qty} available</option>`).join('');
+const customerOptions=db.customers.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+const content=`
+<div class="field"><label>Customer</label><input id="saleCustomer" list="customerList" placeholder="Walk-in customer"><datalist id="customerList">${db.customers.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
+<div class="field"><label>Product</label><select id="saleProduct" onchange="salePriceUpdate()">${productOptions}</select></div>
+<div class="field"><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div>
+<div class="field"><label>Selling price per item (MWK)</label><input id="salePrice" type="number" min="0"></div>
+<div class="field"><label>Payment method</label><select id="salePayment"><option>Cash</option><option>Mobile Money</option><option>Bank transfer</option><option>Other
