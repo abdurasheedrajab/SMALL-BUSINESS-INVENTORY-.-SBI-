@@ -713,4 +713,324 @@ $("registerForm").addEventListener("submit", function(event) {
 
 $("loginForm").addEventListener("submit", function(event) {
   event.preventDefault();
-  clearMessag
+  
+clearMessage();
+
+const account = getAccount();
+
+if (!account) {
+  showMessage("No shop account found. Create your shop first.", "error");
+  return;
+}
+
+const username = $("loginUsername").value.trim().toLowerCase();
+const password = $("loginPassword").value;
+
+if (username !== account.username || password !== account.password) {
+  showMessage("Incorrect username or password.", "error");
+  return;
+}
+
+sessionStorage.setItem(SESSION_KEY, "yes");
+openApp();
+});
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  $("app").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  setAuthMode("login");
+}
+
+$("logoutBtn").addEventListener("click", logout);
+$("settingsLogout").addEventListener("click", logout);
+
+function openApp() {
+  const account = getAccount();
+  if (!account) return;
+
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("headerShopName").textContent = account.shopName;
+  $("headerShopPhone").textContent = account.shopPhone;
+  $("settingsShopName").value = account.shopName;
+  $("settingsShopPhone").value = account.shopPhone;
+
+  renderAll();
+  showPage("workflow");
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  $("page-" + page).classList.remove("hidden");
+
+  document.querySelectorAll(".nav button").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+
+  if (page === "workflow") renderWorkflow();
+  if (page === "products") renderProducts();
+  if (page === "history") renderHistory();
+}
+
+document.querySelectorAll(".nav button").forEach(b => {
+  b.addEventListener("click", () => showPage(b.dataset.page));
+});
+
+let editingProductId = null;
+
+function renderAll() {
+  const data = getData();
+  $("statProducts").textContent = data.products.length;
+  $("statSales").textContent = data.sales.length;
+  renderProducts();
+  renderWorkflow();
+  renderHistory();
+}
+
+function renderProducts() {
+  const data = getData();
+  const tbody = $("productTable");
+  tbody.innerHTML = "";
+  $("productEmpty").classList.toggle("hidden", data.products.length > 0);
+
+  data.products.forEach(p => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "";
+    [p.name, money(p.price), p.stock].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+
+    const td = document.createElement("td");
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.className = "small-btn";
+    edit.onclick = () => {
+      editingProductId = p.id;
+      $("productName").value = p.name;
+      $("productPrice").value = p.price;
+      $("productStock").value = p.stock;
+      $("productCategory").value = p.category || "";
+      $("productFormTitle").textContent = "Edit Product";
+      $("saveProductBtn").textContent = "SAVE CHANGES";
+      $("cancelEditBtn").classList.remove("hidden");
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.className = "danger";
+    del.onclick = () => {
+      if (!confirm("Delete this product?")) return;
+      const d = getData();
+      d.products = d.products.filter(x => x.id !== p.id);
+      saveData(d);
+      renderAll();
+    };
+
+    td.append(edit, del);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  });
+}
+
+function resetProductForm() {
+  editingProductId = null;
+  $("productForm").reset();
+  $("productFormTitle").textContent = "Add Product";
+  $("saveProductBtn").textContent = "ADD PRODUCT";
+  $("cancelEditBtn").classList.add("hidden");
+}
+
+$("cancelEditBtn").onclick = resetProductForm;
+
+$("productForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = getData();
+  const p = {
+    id: editingProductId || Date.now().toString(),
+    name: $("productName").value.trim(),
+    price: Number($("productPrice").value),
+    stock: Number($("productStock").value),
+    category: $("productCategory").value.trim()
+  };
+
+  if (!p.name || p.price <= 0 || !Number.isInteger(p.stock) || p.stock < 0) {
+    alert("Enter valid product details.");
+    return;
+  }
+
+  if (editingProductId) {
+    const index = d.products.findIndex(x => x.id === editingProductId);
+    if (index >= 0) d.products[index] = p;
+  } else {
+    d.products.push(p);
+  }
+
+  saveData(d);
+  resetProductForm();
+  renderAll();
+});
+
+function renderWorkflow() {
+  const d = getData();
+  const select = $("saleProduct");
+  const old = select.value;
+  select.innerHTML = '<option value="">Choose a product</option>';
+
+  d.products.forEach(p => {
+    const o = document.createElement("option");
+    o.value = p.id;
+    o.textContent = p.name + " - " + money(p.price) + " (Stock: " + p.stock + ")";
+    select.appendChild(o);
+  });
+
+  select.value = old;
+  updateSaleCalculation();
+}
+
+function updateSaleCalculation() {
+  const d = getData();
+  const p = d.products.find(x => x.id === $("saleProduct").value);
+  const qty = Number($("saleQuantity").value) || 0;
+  const cash = Number($("cashReceived").value) || 0;
+  const total = p ? p.price * qty : 0;
+
+  $("salePrice").value = p ? p.price : "";
+  $("saleTotal").textContent = money(total);
+  $("cashDisplay").textContent = money(cash);
+
+  $("changeDisplay").textContent = cash >= total
+    ? "Change: " + money(cash - total)
+    : "Still needed: " + money(total - cash);
+}
+
+$("saleProduct").addEventListener("change", updateSaleCalculation);
+$("saleQuantity").addEventListener("input", updateSaleCalculation);
+$("cashReceived").addEventListener("input", updateSaleCalculation);
+
+$("saleForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const d = getData();
+  const p = d.products.find(x => x.id === $("saleProduct").value);
+  const qty = Number($("saleQuantity").value);
+  const cash = Number($("cashReceived").value);
+
+  if (!p || !Number.isInteger(qty) || qty < 1 || qty > p.stock) {
+    alert("Check the product and available stock.");
+    return;
+  }
+
+  const total = p.price * qty;
+  if (cash < total || !Number.isFinite(cash)) {
+    alert("Cash received is not enough.");
+    return;
+  }
+
+  const a = getAccount();
+  const sale = {
+    receiptNumber: d.nextReceipt || 1,
+    date: new Date().toISOString(),
+    shopName: a.shopName,
+    shopPhone: a.shopPhone,
+    productName: p.name,
+    quantity: qty,
+    unitPrice: p.price,
+    total,
+    cash,
+    change: cash - total,
+    customerName: $("customerName").value.trim(),
+    customerPhone: $("customerPhone").value.trim()
+  };
+
+  p.stock -= qty;
+  d.sales.unshift(sale);
+  d.nextReceipt = sale.receiptNumber + 1;
+  saveData(d);
+
+  $("receiptArea").textContent =
+    "Receipt #" + sale.receiptNumber + "\n" +
+    sale.shopName + "\n" +
+    sale.shopPhone + "\n" +
+    sale.productName + " x " + qty + "\n" +
+    "Total: " + money(total) + "\n" +
+    "Cash: " + money(cash) + "\n" +
+    "Change: " + money(cash - total);
+
+  $("saleForm").reset();
+  $("saleQuantity").value = 1;
+  renderAll();
+});
+
+function renderHistory() {
+  const d = getData();
+  $("historyTable").innerHTML = "";
+  $("historyEmpty").classList.toggle("hidden", d.sales.length > 0);
+  $("historyCount").textContent = d.sales.length;
+
+  const total = d.sales.reduce((s, x) => s + x.total, 0);
+  $("historyTotal").textContent = money(total);
+
+  d.sales.forEach(s => {
+    const tr = document.createElement("tr");
+    [ "#" + s.receiptNumber,
+      new Date(s.date).toLocaleDateString(),
+      s.productName + " x " + s.quantity,
+      money(s.total)
+    ].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    $("historyTable").appendChild(tr);
+  });
+}
+
+$("settingsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const a = getAccount();
+  a.shopName = $("settingsShopName").value.trim();
+  a.shopPhone = $("settingsShopPhone").value.trim();
+  saveJSON(ACCOUNT_KEY, a);
+  $("headerShopName").textContent = a.shopName;
+  $("headerShopPhone").textContent = a.shopPhone;
+  alert("Shop details saved.");
+});
+
+$("passwordForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const a = getAccount();
+
+  if (a.password !== $("currentPassword").value) {
+    alert("Wrong current password.");
+    return;
+  }
+
+  if ($("newPasswordSetting").value !== $("confirmNewPassword").value) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  a.password = $("newPasswordSetting").value;
+  saveJSON(ACCOUNT_KEY, a);
+  $("passwordForm").reset();
+  alert("Password changed.");
+});
+
+(function start() {
+  const a = getAccount();
+  if (a && sessionStorage.getItem(SESSION_KEY) === "yes") {
+    openApp();
+  } else {
+    $("authScreen").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    setAuthMode(a ? "login" : "register");
+  }
+})();
+</script>
+</body>
+</html>
+  
