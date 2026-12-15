@@ -3,1034 +3,840 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EasyBusiness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#082653">
+<title>Small Business Inventory</title>
 <style>
-:root {
-  --navy:#102544;
-  --gold:#e6ae36;
-  --bg:#f2f5f9;
-  --white:#fff;
-  --green:#16864a;
-  --red:#c33d3d;
-  --muted:#697586;
+:root{--navy:#082653;--green:#08a52c;--blue:#0754b8;--light:#f3f6fb;--line:#dce4ef;--red:#d92738}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);font-family:Arial,sans-serif;color:#102544}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:18px}
+.auth-card{background:white;width:100%;max-width:440px;padding:24px;border-radius:18px;box-shadow:0 8px 28px #09265320}
+.brand{text-align:center;margin-bottom:20px}
+.brand h1{color:var(--navy);font-size:24px}
+.brand span{color:var(--green)}
+.brand p,.muted{color:#66758a;font-size:13px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tabs button{flex:1;border:0;padding:12px;border-radius:9px;background:#eaf0f8;color:var(--navy);font-weight:bold}
+.auth-tabs button.active{background:var(--navy);color:white}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:white}
+.primary,.green-btn,.blue-btn,.danger-btn,.soft-btn{border:0;border-radius:9px;padding:12px 14px;font-weight:bold}
+.primary,.blue-btn{background:var(--navy);color:white}
+.green-btn{background:var(--green);color:white}
+.danger-btn{background:#fff0f0;color:var(--red)}
+.soft-btn{background:#eaf0f8;color:var(--navy)}
+.wide{width:100%}
+.message{padding:10px;border-radius:8px;margin:10px 0;font-size:13px}
+.error{background:#fff0f0;color:#a51f2b}
+.success{background:#e8f8ed;color:#12632e}
+.topbar{background:var(--navy);color:white;text-align:center;padding:13px 8px 10px;border-bottom:4px solid var(--green)}
+.topbrand{font-weight:900;font-size:clamp(17px,4.4vw,25px)}
+.cart{color:#12dc4b;font-size:27px;margin-right:8px}
+.shopline{background:white;text-align:center;color:var(--navy);font-weight:bold;padding:9px;font-size:14px}
+.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--navy);gap:1px;position:sticky;top:0;z-index:10}
+.nav button{border:0;background:#102f61;color:white;min-width:0;padding:10px 2px;font-size:clamp(9px,2.5vw,12px);font-weight:bold;line-height:1.15}
+.nav button .ico{display:block;font-size:20px;margin-bottom:4px}
+.nav button.active{background:var(--green)}
+.container{max-width:760px;margin:auto;padding:14px 12px 30px}
+.page-title{background:var(--navy);color:white;text-align:center;padding:11px;border-radius:9px;font-size:18px;margin:0 0 13px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:13px;box-shadow:0 2px 8px #0926530c}
+.panel h3{margin-top:0;color:var(--navy)}
+.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.work-card{background:white;border:1px solid #d4ddeb;border-radius:13px;overflow:hidden;text-align:center;box-shadow:0 2px 6px #09265318}
+.work-card h3{margin:0;background:var(--navy);color:white;padding:9px;font-size:17px}
+.work-card.green h3{background:var(--green)}
+.work-card .inside{min-height:116px;padding:12px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.big-icon{font-size:35px}
+.work-card .inside input,.work-card .inside select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+.work-card .inside strong{font-size:18px;color:var(--green)}
+.hint{font-size:13px;font-weight:bold}
+.buyer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.buyer-grid input{width:100%;padding:12px;border:0;border-radius:9px;background:var(--green);color:white}
+.buyer-grid input::placeholder{color:white}
+.sell-btn{width:100%;background:var(--green);color:white;border:0;border-radius:10px;padding:16px;font-size:21px;font-weight:900;margin:2px 0 15px}
+.receipt{max-width:430px;margin:auto;background:white;color:#111;padding:20px 17px;border:1px dashed #aaa;font-family:"Courier New",monospace}
+.receipt h2{text-align:center;margin:0 0 4px;font-size:22px}
+.receipt .center{text-align:center;margin:3px 0;font-size:13px}
+.receipt hr{border:0;border-top:1px dashed #777;margin:10px 0}
+.receipt table{width:100%;border-collapse:collapse;font-size:12px}
+.receipt th,.receipt td{text-align:left;padding:4px 2px}
+.receipt th:last-child,.receipt td:last-child{text-align:right}
+.rline{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.thanks{text-align:center;font-weight:bold;font-size:18px;margin-top:12px}
+.receipt-actions{display:flex;gap:9px;max-width:430px;margin:12px auto}
+.receipt-actions button{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.table-wrap{overflow-x:auto}
+table.list{width:100%;border-collapse:collapse;min-width:450px}
+table.list th,table.list td{padding:10px 7px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:13px}
+table.list th{background:#f4f7fb;color:#526176}
+.empty{text-align:center;color:#66758a;padding:18px;font-size:13px}
+.notice{background:#fff8e8;border-left:4px solid #e4a82a;padding:12px;border-radius:7px;font-size:13px;line-height:1.5}
+.stock-row{display:grid;grid-template-columns:1fr auto auto auto;gap:7px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.stock-row button{padding:8px 11px}
+.trial{background:#e8f8ed;border-radius:12px;padding:16px;text-align:center}
+.trial h2{color:#12632e;margin:0 0 5px}
+.pay-number{background:#087b24;color:white;border-radius:9px;padding:13px;font-size:21px;font-weight:bold;margin:12px 0}
+.pay-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pay-choice button{padding:13px 6px;font-weight:bold;border:0;border-radius:9px;color:white}
+.airtel{background:#df1f36}.mpamba{background:#079b37}
+.guide-item{padding:13px 3px;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:#66758a;font-size:12px;padding:18px}
+@media(max-width:380px){
+.nav button{font-size:8px}.nav button .ico{font-size:17px}
+.work-card .inside{min-height:108px;padding:8px 6px}
+.buyer-grid{grid-template-columns:1fr}
+.receipt{padding:14px 10px}
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial, sans-serif;
-  background:var(--bg);
-  color:#172337;
-}
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-.hidden { display:none !important; }
-.auth-wrap {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-.auth-card {
-  background:white;
-  width:100%;
-  max-width:420px;
-  padding:25px;
-  border-radius:16px;
-  box-shadow:0 8px 30px #10254418;
-}
-.brand {
-  text-align:center;
-  margin-bottom:22px;
-}
-.brand h1 { color:var(--navy); margin:0 0 7px; }
-.brand span { color:var(--gold); }
-.brand p { color:var(--muted); margin:0; font-size:14px; }
-.auth-tabs {
-  display:flex;
-  gap:8px;
-  margin-bottom:20px;
-}
-.auth-tabs button {
-  flex:1;
-  border:0;
-  padding:12px;
-  border-radius:8px;
-  background:#edf1f6;
-  color:var(--navy);
-  font-weight:bold;
-}
-.auth-tabs button.active {
-  background:var(--navy);
-  color:white;
-}
-.field { margin-bottom:14px; }
-.field label {
-  display:block;
-  font-weight:bold;
-  font-size:13px;
-  margin-bottom:7px;
-}
-.field input, .field select {
-  width:100%;
-  padding:13px;
-  border:1px solid #d7dee8;
-  border-radius:8px;
-  background:white;
-  outline:none;
-}
-.field input:focus, .field select:focus {
-  border-color:var(--gold);
-}
-.primary {
-  background:var(--gold);
-  color:#18243a;
-  border:0;
-  border-radius:8px;
-  padding:14px;
-  width:100%;
-  font-weight:bold;
-}
-.secondary {
-  background:var(--navy);
-  color:white;
-  border:0;
-  border-radius:8px;
-  padding:11px 14px;
-  font-weight:bold;
-}
-.danger {
-  background:#fff0f0;
-  color:var(--red);
-  border:0;
-  padding:9px 12px;
-  border-radius:7px;
-}
-.small-btn {
-  border:0;
-  border-radius:7px;
-  padding:8px 10px;
-  background:#edf1f6;
-  color:var(--navy);
-  font-weight:bold;
-}
-.message {
-  padding:11px;
-  border-radius:8px;
-  margin-bottom:13px;
-  font-size:14px;
-  display:none;
-}
-.message.error { display:block; background:#fff0f0; color:#a72b2b; }
-.message.success { display:block; background:#e9f8ef; color:#176b3d; }
-
-#app { min-height:100vh; }
-.topbar {
-  background:var(--navy);
-  color:white;
-  padding:18px 16px;
-}
-.topbar-inner {
-  max-width:1100px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-}
-.shop-title { font-size:21px; font-weight:bold; }
-.shop-phone { color:#dce4ef; font-size:13px; margin-top:5px; }
-.logout {
-  border:1px solid #ffffff66;
-  color:white;
-  background:transparent;
-  padding:9px 12px;
-  border-radius:7px;
-}
-.nav {
-  background:white;
-  display:flex;
-  gap:5px;
-  overflow-x:auto;
-  padding:10px;
-  border-bottom:1px solid #e3e8ef;
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-.nav button {
-  flex:0 0 auto;
-  padding:11px 13px;
-  border:0;
-  border-radius:7px;
-  background:transparent;
-  color:var(--navy);
-  font-weight:bold;
-  font-size:13px;
-}
-.nav button.active {
-  background:var(--navy);
-  color:white;
-}
-.container {
-  max-width:1100px;
-  margin:20px auto;
-  padding:0 14px 35px;
-}
-.panel {
-  background:white;
-  border-radius:13px;
-  padding:18px;
-  margin-bottom:16px;
-  box-shadow:0 3px 14px #1025440b;
-}
-.panel h2 { margin:0 0 16px; color:var(--navy); font-size:19px; }
-.panel h3 { margin:0 0 12px; color:var(--navy); }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.stat {
-  background:white;
-  padding:16px;
-  border-radius:12px;
-  box-shadow:0 3px 14px #1025440b;
-}
-.stat p { color:var(--muted); margin:0 0 8px; font-size:13px; }
-.stat strong { color:var(--navy); font-size:21px; }
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.form-grid .field { margin:0; }
-.full { grid-column:1/-1; }
-.total-box {
-  background:#f0f5fb;
-  border-radius:10px;
-  padding:15px;
-  margin:15px 0;
-}
-.total-line {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:7px 0;
-}
-.total-line strong { color:var(--navy); }
-.change {
-  background:#e7f7ed;
-  color:var(--green);
-  padding:13px;
-  border-radius:8px;
-  font-weight:bold;
-  text-align:center;
-  margin-top:8px;
-}
-.table-wrap { overflow-x:auto; }
-table { width:100%; border-collapse:collapse; min-width:480px; }
-th,td {
-  padding:12px 9px;
-  border-bottom:1px solid #e8edf2;
-  text-align:left;
-  font-size:13px;
-}
-th { color:var(--muted); background:#f8fafc; }
-.empty { color:var(--muted); text-align:center; padding:22px; }
-.receipt {
-  border:1px dashed #aab5c3;
-  padding:18px;
-  max-width:420px;
-  margin:15px auto 0;
-  background:white;
-  color:#111;
-}
-.receipt h3 { text-align:center; margin:0 0 5px; }
-.receipt p { text-align:center; font-size:12px; margin:4px 0; }
-.receipt hr { border:0; border-top:1px dashed #aaa; margin:12px 0; }
-.receipt-row {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  padding:5px 0;
-  font-size:13px;
-}
-.receipt-actions {
-  display:flex;
-  gap:8px;
-  max-width:420px;
-  margin:10px auto;
-}
-.receipt-actions button { flex:1; }
-.notice {
-  background:#fff7e5;
-  border-left:4px solid var(--gold);
-  padding:12px;
-  border-radius:6px;
-  color:#6c5115;
-  font-size:13px;
-  line-height:1.5;
-}
-.muted { color:var(--muted); font-size:13px; line-height:1.6; }
-.action-row { display:flex; gap:8px; flex-wrap:wrap; }
-.action-row button { flex:1; }
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  padding:20px;
-}
-@media(max-width:520px) {
-  .form-grid { grid-template-columns:1fr; }
-  .full { grid-column:auto; }
-  .container { margin-top:13px; }
-  .panel { padding:15px; }
-}
-@media print {
-  body * { visibility:hidden !important; }
-  #receiptArea, #receiptArea * { visibility:visible !important; }
-  #receiptArea {
-    display:block !important;
-    position:absolute;
-    left:0;
-    top:0;
-    width:100%;
-  }
-  .receipt-actions { display:none !important; }
+@media print{
+body *{visibility:hidden!important}
+#receiptArea,#receiptArea *{visibility:visible!important}
+#receiptArea{position:absolute;left:0;top:0;width:100%;padding:0}
+.receipt{box-shadow:none;border:0;max-width:100%;width:80mm}
+.receipt-actions{display:none!important}
 }
 </style>
 </head>
 <body>
 
-<!-- ACCOUNT SCREEN -->
 <section id="authScreen" class="auth-wrap">
-  <div class="auth-card">
-    <div class="brand">
-      <h1>Easy<span>Business</span></h1>
-      <p>Simple shop and sales management</p>
-    </div>
+<div class="auth-card">
+<div class="brand">
+<h1>SMALL BUSINESS <span>INVENTORY</span></h1>
+<p>EasyBusiness shop management</p>
+</div>
+<div class="auth-tabs">
+<button id="loginTab" class="active" type="button">Login</button>
+<button id="registerTab" type="button">Create Shop</button>
+</div>
+<div id="authMessage"></div>
 
-    <div class="auth-tabs">
-      <button id="loginTab" class="active" type="button">Login</button>
-      <button id="registerTab" type="button">Create Shop</button>
-    </div>
+<form id="loginForm">
+<div class="field"><label>Username</label><input id="loginUsername" required></div>
+<div class="field"><label>Password</label><input id="loginPassword" type="password" required></div>
+<button class="primary wide">LOGIN TO SHOP</button>
+</form>
 
-    <div id="authMessage" class="message"></div>
-
-    <form id="loginForm">
-      <div class="field">
-        <label>Username</label>
-        <input id="loginUsername" autocomplete="username" required>
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required>
-      </div>
-      <button class="primary" type="submit">LOGIN TO SHOP</button>
-    </form>
-
-    <form id="registerForm" class="hidden">
-      <div class="field">
-        <label>Shop name</label>
-        <input id="newShopName" required maxlength="60" placeholder="Enter your shop name">
-      </div>
-      <div class="field">
-        <label>Shop phone number</label>
-        <input id="newShopPhone" required maxlength="25" placeholder="Enter shop phone">
-      </div>
-      <div class="field">
-        <label>Create username</label>
-        <input id="newUsername" required maxlength="30" autocomplete="username">
-      </div>
-      <div class="field">
-        <label>Create password</label>
-        <input id="newPassword" type="password" required minlength="4" autocomplete="new-password">
-      </div>
-      <div class="field">
-        <label>Confirm password</label>
-        <input id="confirmPassword" type="password" required minlength="4" autocomplete="new-password">
-      </div>
-      <button class="primary" type="submit">CREATE SHOP</button>
-    </form>
-    <p class="muted" style="text-align:center;margin-top:18px">
-      Your shop information is saved in this browser on this device.
-    </p>
-  </div>
+<form id="registerForm" class="hidden">
+<div class="field"><label>Shop name</label><input id="newShopName" required></div>
+<div class="field"><label>Shop phone number</label><input id="newShopPhone" required></div>
+<div class="field"><label>Shop location</label><input id="newShopLocation"></div>
+<div class="field"><label>Create username</label><input id="newUsername" required></div>
+<div class="field"><label>Create password</label><input id="newPassword" type="password" minlength="4" required></div>
+<div class="field"><label>Confirm password</label><input id="confirmPassword" type="password" required></div>
+<button class="green-btn wide">CREATE SHOP</button>
+</form>
+<p class="muted" style="text-align:center">Demo version: information is saved in this browser on this device.</p>
+</div>
 </section>
 
-<!-- MAIN APPLICATION -->
 <section id="app" class="hidden">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div>
-        <div class="shop-title" id="headerShopName">My Shop</div>
-        <div class="shop-phone" id="headerShopPhone"></div>
-      </div>
-      <button class="logout" id="logoutBtn" type="button">Log out</button>
-    </div>
-  </header>
+<header class="topbar">
+<div class="topbrand"><span class="cart">🛒</span> SMALL BUSINESS <span style="color:#13db4b">INVENTORY</span></div>
+</header>
+<div class="shopline"><span id="headerShopName"></span> | <span id="headerShopPhone"></span></div>
 
-  <nav class="nav">
-    <button class="active" data-page="workflow">Workflow</button>
-    <button data-page="products">Products</button>
-    <button data-page="history">Sales History</button>
-    <button data-page="payment">Payment</button>
-    <button data-page="guide">User Guide</button>
-    <button data-page="settings">Settings</button>
-  </nav>
+<nav class="nav">
+<button class="active" data-page="home"><span class="ico">⌂</span>Home</button>
+<button data-page="products"><span class="ico">⬡</span>Products</button>
+<button data-page="stocks"><span class="ico">▥</span>Manage<br>Stocks</button>
+<button data-page="payments"><span class="ico">▣</span>Payments</button>
+<button data-page="settings"><span class="ico">⚙</span>Settings</button>
+<button data-page="guide"><span class="ico">◧</span>User<br>Guide</button>
+</nav>
 
-  <main class="container">
+<main class="container">
 
-    <!-- WORKFLOW -->
-    <section id="page-workflow" class="page">
-      <div class="grid" style="margin-bottom:15px">
-        <div class="stat">
-          <p>Total products</p>
-          <strong id="statProducts">0</strong>
-        </div>
-        <div class="stat">
-          <p>Sales recorded</p>
-          <strong id="statSales">0</strong>
-        </div>
-      </div>
+<!-- HOME / SALES WORKFLOW -->
+<section id="page-home" class="page">
+<div class="workflow-grid">
+<div class="work-card">
+<h3>Products</h3>
+<div class="inside">
+<div class="big-icon">📦</div>
+<select id="saleProduct"><option value="">Choose product</option></select>
+<input id="saleQuantity" type="number" min="1" step="1" value="1" aria-label="Quantity">
+<button class="blue-btn" id="goProducts" type="button">＋ Add Product</button>
+</div>
+</div>
+<div class="work-card green">
+<h3>Selling Price</h3>
+<div class="inside">
+<div class="big-icon">🏷️</div>
+<strong id="saleTotal">MK 0</strong>
+<span class="hint">Automatically adds total product cost</span>
+</div>
+</div>
+<div class="work-card">
+<h3>Cash</h3>
+<div class="inside">
+<div class="big-icon">💵</div>
+<input id="cashReceived" type="number" min="0" placeholder="Enter cash received">
+<span class="hint">Entered by seller</span>
+</div>
+</div>
+<div class="work-card green">
+<h3>Change</h3>
+<div class="inside">
+<div class="big-icon">🔄</div>
+<strong id="changeDisplay">MK 0</strong>
+<span class="hint">Automatically calculated</span>
+</div>
+</div>
+</div>
 
-      <div class="panel">
-        <h2>New Sale</h2>
-        <form id="saleForm">
-          <div class="form-grid">
-            <div class="field full">
-              <label>Select product</label>
-              <select id="saleProduct" required>
-                <option value="">Choose a product</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Quantity</label>
-              <input id="saleQuantity" type="number" min="1" step="1" value="1" required>
-            </div>
-            <div class="field">
-              <label>Price per item (MK)</label>
-              <input id="salePrice" type="number" readonly>
-            </div>
-            <div class="field">
-              <label>Customer name (optional)</label>
-              <input id="customerName" maxlength="60" placeholder="Customer name">
-            </div>
-            <div class="field">
-              <label>Customer phone (optional)</label>
-              <input id="customerPhone" maxlength="25" placeholder="Customer phone">
-            </div>
-            <div class="field full">
-              <label>Cash received (MK)</label>
-              <input id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount received" required>
-            </div>
-          </div>
+<div class="buyer-grid">
+<input id="customerName" placeholder="👤 Buyer's Name (Optional)">
+<input id="customerPhone" placeholder="☎ Phone Number (Optional)">
+</div>
 
-          <div class="total-box">
-            <div class="total-line">
-              <span>Total amount</span>
-              <strong id="saleTotal">MK 0.00</strong>
-            </div>
-            <div class="total-line">
-              <span>Cash received</span>
-              <strong id="cashDisplay">MK 0.00</strong>
-            </div>
-            <div class="change" id="changeDisplay">Change: MK 0.00</div>
-          </div>
-          <button class="primary" type="submit">COMPLETE SALE</button>
-        </form>
-      </div>
+<button class="sell-btn" id="sellBtn" type="button">🛒 SELL PRODUCT</button>
 
-      <div class="panel">
-        <h2>Receipt</h2>
-        <div id="receiptArea">
-          <p class="empty">Your completed sale receipt will appear here.</p>
-        </div>
-      </div>
-    </section>
+<div id="receiptArea"><div class="empty">Your receipt will appear here after completing a sale.</div></div>
+<div class="receipt-actions hidden" id="receiptActions">
+<button class="blue-btn" id="printReceipt" type="button">▣ Print Receipt</button>
+<button class="green-btn" id="sendReceipt" type="button">➤ Send Receipt</button>
+</div>
+</section>
 
-    <!-- PRODUCTS -->
-    <section id="page-products" class="page hidden">
-      <div class="panel">
-        <h2 id="productFormTitle">Add Product</h2>
-        <form id="productForm">
-          <div class="form-grid">
-            <div class="field">
-              <label>Product name</label>
-              <input id="productName" required maxlength="60" placeholder="Product name">
-            </div>
-            <div class="field">
-              <label>Price (MK)</label>
-              <input id="productPrice" type="number" min="0.01" step="0.01" required>
-            </div>
-            <div class="field">
-              <label>Stock quantity</label>
-              <input id="productStock" type="number" min="0" step="1" required>
-            </div>
-            <div class="field">
-              <label>Category (optional)</label>
-              <input id="productCategory" maxlength="40" placeholder="e.g. Drinks">
-            </div>
-          </div>
-          <div class="action-row" style="margin-top:15px">
-            <button class="primary" id="saveProductBtn" type="submit">ADD PRODUCT</button>
-            <button class="secondary hidden" id="cancelEditBtn" type="button">CANCEL</button>
-          </div>
-        </form>
-      </div>
+<!-- PRODUCTS -->
+<section id="page-products" class="page hidden">
+<h2 class="page-title">📦 Products</h2>
+<div class="panel">
+<h3 id="productFormTitle">Add New Product</h3>
+<form id="productForm">
+<div class="field"><label>Product name</label><input id="productName" required></div>
+<div class="grid2">
+<div class="field"><label>Selling price (MK)</label><input id="productPrice" type="number" min="1" required></div>
+<div class="field"><label>Opening stock</label><input id="productStock" type="number" min="0" required></div>
+</div>
+<div class="field"><label>Category (optional)</label><input id="productCategory"></div>
+<div class="row">
+<button class="green-btn" id="saveProductBtn">ADD PRODUCT</button>
+<button class="soft-btn hidden" id="cancelEdit" type="button">CANCEL</button>
+</div>
+</form>
+</div>
+<div class="panel">
+<h3>Product List</h3>
+<div class="field"><input id="productSearch" placeholder="Search products..."></div>
+<div class="table-wrap">
+<table class="list">
+<thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
+<div id="productEmpty" class="empty">No products added yet.</div>
+</div>
+</section>
 
-      <div class="panel">
-        <h2>Product List</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="productTable"></tbody>
-          </table>
-        </div>
-        <div id="productEmpty" class="empty">No products added yet.</div>
-      </div>
-    </section>
+<!-- STOCKS -->
+<section id="page-stocks" class="page hidden">
+<h2 class="page-title">▥ Manage Stocks</h2>
+<div class="panel">
+<h3>Current Stock</h3>
+<p class="muted">Use + and − to update quantities.</p>
+<div id="stockList"></div>
+</div>
+</section>
 
-    <!-- SALES HISTORY -->
-    <section id="page-history" class="page hidden">
-      <div class="panel">
-        <h2>Sales History</h2>
-        <div class="grid" style="margin-bottom:15px">
-          <div class="stat">
-            <p>Total sales value</p>
-            <strong id="historyTotal">MK 0.00</strong>
-          </div>
-          <div class="stat">
-            <p>Number of sales</p>
-            <strong id="historyCount">0</strong>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Receipt</th><th>Date</th><th>Product</th><th>Total</th></tr>
-            </thead>
-            <tbody id="historyTable"></tbody>
-          </table>
-        </div>
-        <div id="historyEmpty" class="empty">No sales recorded yet.</div>
-      </div>
-    </section>
+<!-- PAYMENTS -->
+<section id="page-payments" class="page hidden">
+<h2 class="page-title">▣ Payments</h2>
+<div class="panel">
+<div class="trial">
+<h2 id="trialTitle">7 Days Free Trial</h2>
+<p id="trialText">Your free access period starts when you create your shop.</p>
+<strong id="trialCountdown"></strong>
+</div>
+<p style="text-align:center;font-weight:bold">To continue using EasyBusiness, make your payment to:</p>
+<div class="pay-number">☎ 0993504480</div>
+<div class="pay-choice">
+<button class="airtel" id="airtelPay" type="button">Airtel Money</button>
+<button class="mpamba" id="mpambaPay" type="button">TNM Mpamba</button>
+</div>
+<p class="muted">This demo does not have an official payment provider connection. It cannot collect a PIN, confirm payment or automatically activate an account. Never enter your mobile money PIN on this website.</p>
+<div class="notice">Automatic activation requires an official payment integration and server-side payment verification.</div>
+</div>
+</section>
 
-    <!-- PAYMENT -->
-    <section id="page-payment" class="page hidden">
-      <div class="panel">
-        <h2>Payment Information</h2>
-        <p>Welcome to EasyBusiness.</p>
-        <div class="notice">
-          This version is a prototype. No subscription payment is being collected or verified through this website.
-        </div>
-        <p class="muted">If a subscription service is introduced later, its payment amount, payment number and terms should be clearly displayed and verified securely.</p>
-      </div>
-    </section>
+<!-- SETTINGS -->
+<section id="page-settings" class="page hidden">
+<h2 class="page-title">⚙ Settings</h2>
+<div class="panel">
+<h3>Shop Information</h3>
+<form id="settingsForm">
+<div class="field"><label>Shop name</label><input id="settingsShopName" required></div>
+<div class="field"><label>Shop phone number</label><input id="settingsShopPhone" required></div>
+<div class="field"><label>Shop location</label><input id="settingsShopLocation"></div>
+<button class="green-btn wide">SAVE SHOP DETAILS</button>
+</form>
+</div>
+<div class="panel">
+<h3>Change Password</h3>
+<form id="passwordForm">
+<div class="field"><label>Current password</label><input id="currentPassword" type="password" required></div>
+<div class="field"><label>New password</label><input id="newPasswordSetting" type="password" minlength="4" required></div>
+<div class="field"><label>Confirm new password</label><input id="confirmNewPassword" type="password" required></div>
+<button class="blue-btn wide">CHANGE PASSWORD</button>
+</form>
+</div>
+<div class="panel"><button class="danger-btn wide" id="logoutBtn" type="button">LOG OUT</button></div>
+</section>
 
-    <!-- GUIDE -->
-    <section id="page-guide" class="page hidden">
-      <div class="panel">
-        <h2>How to Use EasyBusiness</h2>
-        <h3>1. Add products</h3>
-        <p class="muted">Open Products. Enter the product name, price and stock quantity, then select Add Product.</p>
-        <h3>2. Make a sale</h3>
-        <p class="muted">Open Workflow. Select a product and quantity. Enter the cash received. The website calculates the total and change.</p>
-        <h3>3. Complete a sale</h3>
-        <p class="muted">Press Complete Sale. The stock is reduced and a receipt appears below the form.</p>
-        <h3>4. Check your records</h3>
-        <p class="muted">Open Sales History to see previous sales.</p>
-        <h3>5. Manage your shop</h3>
-        <p class="muted">Open Settings to change your shop details or password.</p>
-        <div class="notice">Keep a separate backup of important business records. Clearing browser data may remove information stored by this prototype.</div>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section id="page-settings" class="page hidden">
-      <div class="panel">
-        <h2>Shop Settings</h2>
-        <form id="settingsForm">
-          <div class="field">
-            <label>Shop name</label>
-            <input id="settingsShopName" required maxlength="60">
-          </div>
-          <div class="field">
-            <label>Shop phone number</label>
-            <input id="settingsShopPhone" required maxlength="25">
-          </div>
-          <button class="primary" type="submit">SAVE SHOP DETAILS</button>
-        </form>
-      </div>
-      <div class="panel">
-        <h2>Change Password</h2>
-        <form id="passwordForm">
-          <div class="field">
-            <label>Current password</label>
-            <input id="currentPassword" type="password" required>
-          </div>
-          <div class="field">
-            <label>New password</label>
-            <input id="newPasswordSetting" type="password" minlength="4" required>
-          </div>
-          <div class="field">
-            <label>Confirm new password</label>
-            <input id="confirmNewPassword" type="password" minlength="4" required>
-          </div>
-          <button class="primary" type="submit">CHANGE PASSWORD</button>
-        </form>
-      </div>
-      <div class="panel">
-        <h2>Account</h2>
-        <p class="muted">Logging out will return you to the login page. Your shop records remain saved in this browser.</p>
-        <button class="secondary" id="settingsLogout" type="button">LOG OUT</button>
-      </div>
-    </section>
-
-  </main>
-  <footer>EasyBusiness · Shop management prototype</footer>
+<!-- USER GUIDE -->
+<section id="page-guide" class="page hidden">
+<h2 class="page-title">◧ User Guide</h2>
+<div class="panel">
+<div class="guide-item"><b>1. Add Products</b><p class="muted">Open Products, enter product name, selling price and opening stock, then tap Add Product.</p></div>
+<div class="guide-item"><b>2. Make a Sale</b><p class="muted">On Home, choose a product and quantity. Enter the cash received. Selling Price and Change are calculated automatically.</p></div>
+<div class="guide-item"><b>3. Complete the Sale</b><p class="muted">Tap SELL PRODUCT. Stock is reduced and a receipt appears. Print or share it.</p></div>
+<div class="guide-item"><b>4. Manage Stocks</b><p class="muted">Open Manage Stocks and use + or − to adjust quantities.</p></div>
+<div class="guide-item"><b>5. Payments</b><p class="muted">Check your trial status and payment information. This demo does not verify mobile money payments.</p></div>
+<div class="guide-item"><b>6. Settings</b><p class="muted">Update your shop details or change your password.</p></div>
+<div class="notice">Information is stored in this browser on this device. It is not a cloud database.</div>
+</div>
+</section>
+</main>
+<footer>SMALL BUSINESS INVENTORY · EasyBusiness</footer>
 </section>
 
 <script>
 "use strict";
+const ACCOUNT_KEY="sbi_account_v3";
+const DATA_KEY="sbi_data_v3";
+const SESSION_KEY="sbi_session_v3";
+const $=id=>document.getElementById(id);
 
-/* STORAGE */
-const ACCOUNT_KEY = "easybusiness_account_v2";
-const DATA_KEY = "easybusiness_data_v2";
-const SESSION_KEY = "easybusiness_session_v2";
+function read(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))||fallback}
+ catch(e){return fallback}
+}
+function write(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function account(){return read(ACCOUNT_KEY,null)}
+function data(){return read(DATA_KEY,{products:[],sales:[],nextReceipt:1})}
+function saveData(d){write(DATA_KEY,d)}
+function money(n){return "MK "+Number(n||0).toLocaleString("en-MW",{maximumFractionDigits:0})}
 
-const $ = id => document.getElementById(id);
+function message(text,type){
+ $("authMessage").textContent=text;
+ $("authMessage").className="message "+type;
+}
+function clearMessage(){
+ $("authMessage").textContent="";
+ $("authMessage").className="";
+}
+function authMode(mode){
+ clearMessage();
+ const reg=mode==="register";
+ $("registerForm").classList.toggle("hidden",!reg);
+ $("loginForm").classList.toggle("hidden",reg);
+ $("registerTab").classList.toggle("active",reg);
+ $("loginTab").classList.toggle("active",!reg);
+}
+$("loginTab").onclick=()=>authMode("login");
+$("registerTab").onclick=()=>authMode("register");
 
-function readJSON(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
-  } catch (error) {
-    return fallback;
-  }
+$("registerForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ clearMessage();
+ if(account()){message("A shop already exists. Please log in.","error");return}
+ const password=$("newPassword").value;
+ if(password!==$("confirmPassword").value){message("Passwords do not match.","error");return}
+ if(password.length<4){message("Password must contain at least 4 characters.","error");return}
+
+ const created=Date.now();
+ const a={
+  shopName:$("newShopName").value.trim(),
+  shopPhone:$("newShopPhone").value.trim(),
+  shopLocation:$("newShopLocation").value.trim(),
+  username:$("newUsername").value.trim().toLowerCase(),
+  password:password,
+  createdAt:created,
+  trialEnds:created+7*24*60*60*1000
+ };
+ try{
+  write(ACCOUNT_KEY,a);
+  write(DATA_KEY,{products:[],sales:[],nextReceipt:1});
+  sessionStorage.setItem(SESSION_KEY,"yes");
+  openApp();
+ }catch(err){message("Could not save shop. Check browser storage.","error")}
+});
+
+$("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ clearMessage();
+ const a=account();
+ if(!a){message("Create your shop first.","error");return}
+ if($("loginUsername").value.trim().toLowerCase()!==a.username ||
+    $("loginPassword").value!==a.password){
+  message("Incorrect username or password.","error");return;
+ }
+ sessionStorage.setItem(SESSION_KEY,"yes");
+ openApp();
+});
+
+function logout(){
+ sessionStorage.removeItem(SESSION_KEY);
+ $("app").classList.add("hidden");
+ $("authScreen").classList.remove("hidden");
+ authMode("login");
+}
+$("logoutBtn").onclick=logout;
+
+function openApp(){
+ const a=account();
+ if(!a)return;
+ $("authScreen").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("headerShopName").textContent=a.shopName;
+ $("headerShopPhone").textContent=a.shopPhone;
+ $("settingsShopName").value=a.shopName;
+ $("settingsShopPhone").value=a.shopPhone;
+ $("settingsShopLocation").value=a.shopLocation||"";
+ renderAll();
+ showPage("home");
+ renderTrial();
 }
 
-function saveJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page)
+ );
+ if(page==="products")renderProducts();
+ if(page==="stocks")renderStocks();
+}
+document.querySelectorAll(".nav button").forEach(b=>
+ b.addEventListener("click",()=>showPage(b.dataset.page))
+);
+
+let editingId=null;
+let lastReceipt=null;
+
+function renderAll(){
+ renderProducts();
+ renderStocks();
+ renderSaleOptions();
 }
 
-function money(value) {
-  return "MK " + Number(value || 0).toLocaleString("en-US", {
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
+$("goProducts").onclick=()=>showPage("products");
+
+function renderProducts(){
+ const d=data();
+ const tbody=$("productTable");
+ const term=($("productSearch").value||"").toLowerCase();
+ tbody.innerHTML="";
+ const items=d.products.filter(p=>p.name.toLowerCase().includes(term));
+ $("productEmpty").classList.toggle("hidden",items.length>0);
+
+ items.forEach(p=>{
+  const tr=document.createElement("tr");
+  [p.name,money(p.price),p.stock].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
   });
+  const td=document.createElement("td");
+  const edit=document.createElement("button");
+  edit.className="soft-btn";
+  edit.textContent="Edit";
+  edit.onclick=()=>{
+   editingId=p.id;
+   $("productName").value=p.name;
+   $("productPrice").value=p.price;
+   $("productStock").value=p.stock;
+   $("productCategory").value=p.category||"";
+   $("productFormTitle").textContent="Edit product";
+    
+$("saveProductBtn").textContent="SAVE CHANGES";
+$("cancelEdit").classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
+};
+
+const del=document.createElement("button");
+del.className="danger-btn";
+del.textContent="Delete";
+del.style.marginLeft="5px";
+
+del.onclick=()=>{
+ if(!confirm("Delete "+p.name+"?"))return;
+ const x=data();
+ x.products=x.products.filter(q=>q.id!==p.id);
+ saveData(x);
+ renderAll();
+};
+
+td.append(edit,del);
+tr.appendChild(td);
+tbody.appendChild(tr);
+});
 }
 
-function showMessage(text, type) {
-  const box = $("authMessage");
-  box.textContent = text;
-  box.className = "message " + type;
+$("productSearch").addEventListener("input",renderProducts);
+
+function resetProduct(){
+ editingId=null;
+ $("productForm").reset();
+ $("productFormTitle").textContent="Add New Product";
+ $("saveProductBtn").textContent="ADD PRODUCT";
+ $("cancelEdit").classList.add("hidden");
 }
 
-function clearMessage() {
-  const box = $("authMessage");
-  box.textContent = "";
-  box.className = "message";
-}
+$("cancelEdit").onclick=resetProduct;
 
-function getAccount() {
-  return readJSON(ACCOUNT_KEY, null);
-}
+$("productForm").addEventListener("submit",e=>{
+ e.preventDefault();
 
-function getData() {
-  return readJSON(DATA_KEY, {products:[], sales:[], nextReceipt:1});
-}
+ const d=data();
 
-function saveData(data) {
-  saveJSON(DATA_KEY, data);
-}
+ const p={
+  id:editingId||String(Date.now()),
+  name:$("productName").value.trim(),
+  price:Number($("productPrice").value),
+  stock:Number($("productStock").value),
+  category:$("productCategory").value.trim()
+ };
 
-/* AUTHENTICATION SCREEN */
-function setAuthMode(mode) {
-  clearMessage();
-  const registering = mode === "register";
-  $("registerForm").classList.toggle("hidden", !registering);
-  $("loginForm").classList.toggle("hidden", registering);
-  $("registerTab").classList.toggle("active", registering);
-  $("loginTab").classList.toggle("active", !registering);
-}
+ if(!p.name||!Number.isFinite(p.price)||p.price<=0||
+ !Number.isInteger(p.stock)||p.stock<0){
+  alert("Enter valid product details.");
+  return;
+ }
 
-$("loginTab").addEventListener("click", () => setAuthMode("login"));
-$("registerTab").addEventListener("click", () => setAuthMode("register"));
+ if(editingId){
+  const i=d.products.findIndex(x=>x.id===editingId);
+  if(i>=0)d.products[i]=p;
+ }else{
+  d.products.push(p);
+ }
 
-$("registerForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  clearMessage();
-
-  try {
-    if (getAccount()) {
-      showMessage("A shop account already exists in this browser. Please log in.", "error");
-      return;
-    }
-
-    const shopName = $("newShopName").value.trim();
-    const shopPhone = $("newShopPhone").value.trim();
-    const username = $("newUsername").value.trim();
-    const password = $("newPassword").value;
-    const confirm = $("confirmPassword").value;
-
-    if (!shopName || !shopPhone || !username || !password) {
-      showMessage("Please fill in all required fields.", "error");
-      return;
-    }
-
-    if (password.length < 4) {
-      showMessage("Your password must have at least 4 characters.", "error");
-      return;
-    }
-
-    if (password !== confirm) {
-      showMessage("The passwords do not match.", "error");
-      return;
-    }
-
-    const account = {
-      shopName,
-      shopPhone,
-      username:username.toLowerCase(),
-      password
-    };
-
-    saveJSON(ACCOUNT_KEY, account);
-    saveJSON(DATA_KEY, {products:[], sales:[], nextReceipt:1});
-    sessionStorage.setItem(SESSION_KEY, "yes");
-
-    openApp();
-  } catch (error) {
-    showMessage("Could not create the shop. Please check browser storage and try again.", "error");
-  }
+ saveData(d);
+ resetProduct();
+ renderAll();
+ alert("Product saved successfully.");
 });
 
-$("loginForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  
-clearMessage();
+function renderSaleOptions(){
+ const d=data();
+ const sel=$("saleProduct");
+ const old=sel.value;
 
-const account = getAccount();
+ sel.innerHTML='<option value="">Choose a product</option>';
 
-if (!account) {
-  showMessage("No shop account found. Create your shop first.", "error");
-  return;
+ d.products.forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.name+" · "+money(p.price)+" · Stock "+p.stock;
+  sel.appendChild(o);
+ });
+
+ if(d.products.some(p=>p.id===old))sel.value=old;
+ calculate();
 }
 
-const username = $("loginUsername").value.trim().toLowerCase();
-const password = $("loginPassword").value;
+function calculate(){
+ const p=data().products.find(x=>x.id===$("saleProduct").value);
+ const qty=Math.max(0,Number($("saleQuantity").value)||0);
+ const cash=Math.max(0,Number($("cashReceived").value)||0);
+ const total=p?p.price*qty:0;
 
-if (username !== account.username || password !== account.password) {
-  showMessage("Incorrect username or password.", "error");
-  return;
+ $("saleTotal").textContent=money(total);
+
+ $("changeDisplay").textContent=cash>=total?
+  money(cash-total):
+  (total?"Short "+money(total-cash):money(0));
 }
 
-sessionStorage.setItem(SESSION_KEY, "yes");
-openApp();
+$("saleProduct").addEventListener("change",calculate);
+$("saleQuantity").addEventListener("input",calculate);
+$("cashReceived").addEventListener("input",calculate);
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+$("sellBtn").onclick=()=>{
+ const d=data();
+ const p=d.products.find(x=>x.id===$("saleProduct").value);
+ const qty=Number($("saleQuantity").value);
+ const cash=Number($("cashReceived").value);
+
+ if(!p){
+  alert("Please add and choose a product first.");
+  return;
+ }
+
+ if(!Number.isInteger(qty)||qty<1||qty>p.stock){
+  alert("Enter a valid quantity within available stock.");
+  return;
+ }
+
+ const total=p.price*qty;
+
+ if(!Number.isFinite(cash)||cash<total){
+  alert("Cash received must be equal to or greater than the selling price.");
+  return;
+ }
+
+ const a=account();
+ const now=new Date();
+
+ const sale={
+  receiptNumber:d.nextReceipt||1,
+  date:now.toISOString(),
+  shopName:a.shopName,
+  shopPhone:a.shopPhone,
+  shopLocation:a.shopLocation||"",
+  productName:p.name,
+  quantity:qty,
+  unitPrice:p.price,
+  total:total,
+  cash:cash,
+  change:cash-total,
+  customerName:$("customerName").value.trim(),
+  customerPhone:$("customerPhone").value.trim(),
+  description:""
+ };
+
+ p.stock-=qty;
+ d.sales.unshift(sale);
+ d.nextReceipt=sale.receiptNumber+1;
+
+ saveData(d);
+ lastReceipt=sale;
+ showReceipt(sale);
+
+ $("saleProduct").value="";
+ $("saleQuantity").value=1;
+ $("cashReceived").value="";
+ $("customerName").value="";
+ $("customerPhone").value="";
+
+ renderAll();
+ calculate();
+
+ $("receiptActions").classList.remove("hidden");
+ $("receiptArea").scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+function showReceipt(s){
+ const dt=new Date(s.date);
+ const date=dt.toLocaleDateString();
+ const time=dt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+
+ $("receiptArea").innerHTML=`
+ <div class="receipt">
+ <h2>${esc(s.shopName)}</h2>
+ <p class="center">${esc(s.shopLocation||"")}</p>
+ <p class="center">Tel: ${esc(s.shopPhone)}</p>
+ <hr>
+ <div class="rline"><span>Date: ${date}</span><span>Time: ${time}</span></div>
+ <div class="rline"><span>Receipt: #${s.receiptNumber}</span></div>
+ <hr>
+ <div>Buyer: ${esc(s.customerName||"Customer")}</div>
+ <div>Phone: ${esc(s.customerPhone||"Not provided")}</div>
+ <hr>
+ <table>
+ <thead>
+ <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td>${esc(s.productName)}</td>
+ <td>${s.quantity}</td>
+ <td>${Number(s.unitPrice).toLocaleString()}</td>
+ <td>${Number(s.total).toLocaleString()}</td>
+ </tr>
+ </tbody>
+ </table>
+ <hr>
+ <div class="rline"><b>Subtotal:</b><b>${money(s.total)}</b></div>
+ <div class="rline"><span>Cash:</span><span>${money(s.cash)}</span></div>
+ <div class="rline"><b>Change:</b><b>${money(s.change)}</b></div>
+ <hr>
+ <div>Description: ${esc(s.description||"None")}</div>
+ <hr>
+ <div class="thanks">Thank you!!!</div>
+ <p class="center">Shop with us again!</p>
+ </div>`;
+}
+
+$("printReceipt").onclick=()=>window.print();
+
+$("sendReceipt").onclick=()=>{
+ if(!lastReceipt)return;
+
+ const s=lastReceipt;
+
+ const txt=`${s.shopName}
+${s.shopLocation}
+Tel: ${s.shopPhone}
+Receipt #${s.receiptNumber}
+Buyer: ${s.customerName||"Customer"}
+${s.productName} x ${s.quantity}
+Subtotal: ${money(s.total)}
+Cash: ${money(s.cash)}
+Change: ${money(s.change)}
+Thank you!`;
+
+ if(navigator.share){
+  navigator.share({
+   title:"EasyBusiness Receipt",
+   text:txt
+  }).catch(()=>{});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(txt).then(
+   ()=>alert("Receipt copied. You can paste and send it."),
+   ()=>alert(txt)
+  );
+ }else{
+  alert(txt);
+ }
+};
+
+function renderStocks(){
+ const d=data();
+ const box=$("stockList");
+ box.innerHTML="";
+
+ if(!d.products.length){
+  box.innerHTML='<div class="empty">No products added yet. Add products first.</div>';
+  return;
+ }
+
+ d.products.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="stock-row";
+
+  const name=document.createElement("b");
+  name.textContent=p.name;
+
+  const count=document.createElement("strong");
+  count.textContent=p.stock;
+
+  const plus=document.createElement("button");
+  plus.className="green-btn";
+  plus.textContent="+";
+  plus.onclick=()=>adjustStock(p.id,1);
+
+  const minus=document.createElement("button");
+  minus.className="danger-btn";
+  minus.textContent="−";
+  minus.onclick=()=>adjustStock(p.id,-1);
+
+  row.append(name,count,plus,minus);
+  box.appendChild(row);
+ });
+}
+
+function adjustStock(id,delta){
+ const d=data();
+ const p=d.products.find(x=>x.id===id);
+ if(!p)return;
+
+ if(delta<0&&p.stock<1){
+  alert("Stock cannot go below zero.");
+  return;
+ }
+
+ p.stock+=delta;
+ saveData(d);
+ renderAll();
+}
+
+function renderTrial(){
+ const a=account();
+ const left=(a.trialEnds||Date.now())-Date.now();
+
+ if(left>0){
+  const days=Math.ceil(left/86400000);
+  const hrs=Math.floor((left%86400000)/3600000);
+  const mins=Math.floor((left%3600000)/60000);
+
+  $("trialTitle").textContent="7 Days Free Trial";
+  $("trialText").textContent="Your free trial is active.";
+  $("trialCountdown").textContent=
+   days+" days · "+hrs+" hours · "+mins+" minutes remaining";
+ }else{
+  $("trialTitle").textContent="Free Trial Expired";
+  $("trialText").textContent="Your trial period has ended. Please follow the payment instructions.";
+  $("trialCountdown").textContent="Access status: trial expired";
+ }
+}
+
+$("airtelPay").onclick=()=>{
+ alert("Use the official Airtel Money service to make a payment to 0993504480. This demo cannot verify payment.");
+};
+
+$("mpambaPay").onclick=()=>{
+ alert("Use the official TNM Mpamba service to make a payment to 0993504480. This demo cannot verify payment.");
+};
+
+$("settingsForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const a=account();
+ a.shopName=$("settingsShopName").value.trim();
+ a.shopPhone=$("settingsShopPhone").value.trim();
+ a.shopLocation=$("settingsShopLocation").value.trim();
+
+ write(ACCOUNT_KEY,a);
+
+ $("headerShopName").textContent=a.shopName;
+ $("headerShopPhone").textContent=a.shopPhone;
+
+ alert("Shop information saved.");
 });
 
-function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
-  $("app").classList.add("hidden");
+$("passwordForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const a=account();
+
+ if($("currentPassword").value!==a.password){
+  alert("Current password is incorrect.");
+  return;
+ }
+
+ if($("newPasswordSetting").value!==$("confirmNewPassword").value){
+  alert("New passwords do not match.");
+  return;
+ }
+
+ if($("newPasswordSetting").value.length<4){
+  alert("Password must have at least 4 characters.");
+  return;
+ }
+
+ a.password=$("newPasswordSetting").value;
+ write(ACCOUNT_KEY,a);
+
+ $("passwordForm").reset();
+ alert("Password changed.");
+});
+
+(function start(){
+ const a=account();
+
+ if(a&&sessionStorage.getItem(SESSION_KEY)==="yes"){
+  openApp();
+ }else{
   $("authScreen").classList.remove("hidden");
-  setAuthMode("login");
-}
-
-$("logoutBtn").addEventListener("click", logout);
-$("settingsLogout").addEventListener("click", logout);
-
-function openApp() {
-  const account = getAccount();
-  if (!account) return;
-
-  $("authScreen").classList.add("hidden");
-  $("app").classList.remove("hidden");
-
-  $("headerShopName").textContent = account.shopName;
-  $("headerShopPhone").textContent = account.shopPhone;
-  $("settingsShopName").value = account.shopName;
-  $("settingsShopPhone").value = account.shopPhone;
-
-  renderAll();
-  showPage("workflow");
-}
-
-function showPage(page) {
-  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
-  $("page-" + page).classList.remove("hidden");
-
-  document.querySelectorAll(".nav button").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === page);
-  });
-
-  if (page === "workflow") renderWorkflow();
-  if (page === "products") renderProducts();
-  if (page === "history") renderHistory();
-}
-
-document.querySelectorAll(".nav button").forEach(b => {
-  b.addEventListener("click", () => showPage(b.dataset.page));
-});
-
-let editingProductId = null;
-
-function renderAll() {
-  const data = getData();
-  $("statProducts").textContent = data.products.length;
-  $("statSales").textContent = data.sales.length;
-  renderProducts();
-  renderWorkflow();
-  renderHistory();
-}
-
-function renderProducts() {
-  const data = getData();
-  const tbody = $("productTable");
-  tbody.innerHTML = "";
-  $("productEmpty").classList.toggle("hidden", data.products.length > 0);
-
-  data.products.forEach(p => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = "";
-    [p.name, money(p.price), p.stock].forEach(v => {
-      const td = document.createElement("td");
-      td.textContent = v;
-      tr.appendChild(td);
-    });
-
-    const td = document.createElement("td");
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.className = "small-btn";
-    edit.onclick = () => {
-      editingProductId = p.id;
-      $("productName").value = p.name;
-      $("productPrice").value = p.price;
-      $("productStock").value = p.stock;
-      $("productCategory").value = p.category || "";
-      $("productFormTitle").textContent = "Edit Product";
-      $("saveProductBtn").textContent = "SAVE CHANGES";
-      $("cancelEditBtn").classList.remove("hidden");
-    };
-
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.className = "danger";
-    del.onclick = () => {
-      if (!confirm("Delete this product?")) return;
-      const d = getData();
-      d.products = d.products.filter(x => x.id !== p.id);
-      saveData(d);
-      renderAll();
-    };
-
-    td.append(edit, del);
-    tr.appendChild(td);
-    tbody.appendChild(tr);
-  });
-}
-
-function resetProductForm() {
-  editingProductId = null;
-  $("productForm").reset();
-  $("productFormTitle").textContent = "Add Product";
-  $("saveProductBtn").textContent = "ADD PRODUCT";
-  $("cancelEditBtn").classList.add("hidden");
-}
-
-$("cancelEditBtn").onclick = resetProductForm;
-
-$("productForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const d = getData();
-  const p = {
-    id: editingProductId || Date.now().toString(),
-    name: $("productName").value.trim(),
-    price: Number($("productPrice").value),
-    stock: Number($("productStock").value),
-    category: $("productCategory").value.trim()
-  };
-
-  if (!p.name || p.price <= 0 || !Number.isInteger(p.stock) || p.stock < 0) {
-    alert("Enter valid product details.");
-    return;
-  }
-
-  if (editingProductId) {
-    const index = d.products.findIndex(x => x.id === editingProductId);
-    if (index >= 0) d.products[index] = p;
-  } else {
-    d.products.push(p);
-  }
-
-  saveData(d);
-  resetProductForm();
-  renderAll();
-});
-
-function renderWorkflow() {
-  const d = getData();
-  const select = $("saleProduct");
-  const old = select.value;
-  select.innerHTML = '<option value="">Choose a product</option>';
-
-  d.products.forEach(p => {
-    const o = document.createElement("option");
-    o.value = p.id;
-    o.textContent = p.name + " - " + money(p.price) + " (Stock: " + p.stock + ")";
-    select.appendChild(o);
-  });
-
-  select.value = old;
-  updateSaleCalculation();
-}
-
-function updateSaleCalculation() {
-  const d = getData();
-  const p = d.products.find(x => x.id === $("saleProduct").value);
-  const qty = Number($("saleQuantity").value) || 0;
-  const cash = Number($("cashReceived").value) || 0;
-  const total = p ? p.price * qty : 0;
-
-  $("salePrice").value = p ? p.price : "";
-  $("saleTotal").textContent = money(total);
-  $("cashDisplay").textContent = money(cash);
-
-  $("changeDisplay").textContent = cash >= total
-    ? "Change: " + money(cash - total)
-    : "Still needed: " + money(total - cash);
-}
-
-$("saleProduct").addEventListener("change", updateSaleCalculation);
-$("saleQuantity").addEventListener("input", updateSaleCalculation);
-$("cashReceived").addEventListener("input", updateSaleCalculation);
-
-$("saleForm").addEventListener("submit", e => {
-  e.preventDefault();
-
-  const d = getData();
-  const p = d.products.find(x => x.id === $("saleProduct").value);
-  const qty = Number($("saleQuantity").value);
-  const cash = Number($("cashReceived").value);
-
-  if (!p || !Number.isInteger(qty) || qty < 1 || qty > p.stock) {
-    alert("Check the product and available stock.");
-    return;
-  }
-
-  const total = p.price * qty;
-  if (cash < total || !Number.isFinite(cash)) {
-    alert("Cash received is not enough.");
-    return;
-  }
-
-  const a = getAccount();
-  const sale = {
-    receiptNumber: d.nextReceipt || 1,
-    date: new Date().toISOString(),
-    shopName: a.shopName,
-    shopPhone: a.shopPhone,
-    productName: p.name,
-    quantity: qty,
-    unitPrice: p.price,
-    total,
-    cash,
-    change: cash - total,
-    customerName: $("customerName").value.trim(),
-    customerPhone: $("customerPhone").value.trim()
-  };
-
-  p.stock -= qty;
-  d.sales.unshift(sale);
-  d.nextReceipt = sale.receiptNumber + 1;
-  saveData(d);
-
-  $("receiptArea").textContent =
-    "Receipt #" + sale.receiptNumber + "\n" +
-    sale.shopName + "\n" +
-    sale.shopPhone + "\n" +
-    sale.productName + " x " + qty + "\n" +
-    "Total: " + money(total) + "\n" +
-    "Cash: " + money(cash) + "\n" +
-    "Change: " + money(cash - total);
-
-  $("saleForm").reset();
-  $("saleQuantity").value = 1;
-  renderAll();
-});
-
-function renderHistory() {
-  const d = getData();
-  $("historyTable").innerHTML = "";
-  $("historyEmpty").classList.toggle("hidden", d.sales.length > 0);
-  $("historyCount").textContent = d.sales.length;
-
-  const total = d.sales.reduce((s, x) => s + x.total, 0);
-  $("historyTotal").textContent = money(total);
-
-  d.sales.forEach(s => {
-    const tr = document.createElement("tr");
-    [ "#" + s.receiptNumber,
-      new Date(s.date).toLocaleDateString(),
-      s.productName + " x " + s.quantity,
-      money(s.total)
-    ].forEach(v => {
-      const td = document.createElement("td");
-      td.textContent = v;
-      tr.appendChild(td);
-    });
-    $("historyTable").appendChild(tr);
-  });
-}
-
-$("settingsForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const a = getAccount();
-  a.shopName = $("settingsShopName").value.trim();
-  a.shopPhone = $("settingsShopPhone").value.trim();
-  saveJSON(ACCOUNT_KEY, a);
-  $("headerShopName").textContent = a.shopName;
-  $("headerShopPhone").textContent = a.shopPhone;
-  alert("Shop details saved.");
-});
-
-$("passwordForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const a = getAccount();
-
-  if (a.password !== $("currentPassword").value) {
-    alert("Wrong current password.");
-    return;
-  }
-
-  if ($("newPasswordSetting").value !== $("confirmNewPassword").value) {
-    alert("Passwords do not match.");
-    return;
-  }
-
-  a.password = $("newPasswordSetting").value;
-  saveJSON(ACCOUNT_KEY, a);
-  $("passwordForm").reset();
-  alert("Password changed.");
-});
-
-(function start() {
-  const a = getAccount();
-  if (a && sessionStorage.getItem(SESSION_KEY) === "yes") {
-    openApp();
-  } else {
-    $("authScreen").classList.remove("hidden");
-    $("app").classList.add("hidden");
-    setAuthMode(a ? "login" : "register");
-  }
+  $("app").classList.add("hidden");
+  authMode(a?"login":"register");
+ }
 })();
 </script>
-</body>
-</html>
-  
