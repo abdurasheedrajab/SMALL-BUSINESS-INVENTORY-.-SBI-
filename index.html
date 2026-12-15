@@ -158,7 +158,6 @@ body *{visibility:hidden!important}
 <div class="work-card">
 <h3>Products</h3>
 <div class="inside">
-<div class="big-icon">📦</div>
 <select id="saleProduct"><option value="">Choose product</option></select>
 <input id="saleQuantity" type="number" min="1" step="1" value="1" aria-label="Quantity">
 <button class="blue-btn" id="goProducts" type="button">＋ Add Product</button>
@@ -167,7 +166,6 @@ body *{visibility:hidden!important}
 <div class="work-card green">
 <h3>Selling Price</h3>
 <div class="inside">
-<div class="big-icon">🏷️</div>
 <strong id="saleTotal">MK 0</strong>
 <span class="hint">Automatically adds total product cost</span>
 </div>
@@ -175,15 +173,12 @@ body *{visibility:hidden!important}
 <div class="work-card">
 <h3>Cash</h3>
 <div class="inside">
-<div class="big-icon">💵</div>
 <input id="cashReceived" type="number" min="0" placeholder="Enter cash received">
-<span class="hint">Entered by seller</span>
 </div>
 </div>
 <div class="work-card green">
 <h3>Change</h3>
 <div class="inside">
-<div class="big-icon">🔄</div>
 <strong id="changeDisplay">MK 0</strong>
 <span class="hint">Automatically calculated</span>
 </div>
@@ -191,8 +186,8 @@ body *{visibility:hidden!important}
 </div>
 
 <div class="buyer-grid">
-<input id="customerName" placeholder="👤 Buyer's Name (Optional)">
-<input id="customerPhone" placeholder="☎ Phone Number (Optional)">
+<input id="customerName" placeholder="👤 Buyer's Name 
+<input id="customerPhone" placeholder="☎ Phone Number
 </div>
 
 <button class="sell-btn" id="sellBtn" type="button">🛒 SELL PRODUCT</button>
@@ -206,7 +201,7 @@ body *{visibility:hidden!important}
 
 <!-- PRODUCTS -->
 <section id="page-products" class="page hidden">
-<h2 class="page-title">📦 Products</h2>
+<h2 class="page-title" Products</h2>
 <div class="panel">
 <h3 id="productFormTitle">Add New Product</h3>
 <form id="productForm">
@@ -215,7 +210,7 @@ body *{visibility:hidden!important}
 <div class="field"><label>Selling price (MK)</label><input id="productPrice" type="number" min="1" required></div>
 <div class="field"><label>Opening stock</label><input id="productStock" type="number" min="0" required></div>
 </div>
-<div class="field"><label>Category (optional)</label><input id="productCategory"></div>
+<div class="field"><label>Category </label><input id="productCategory"></div>
 <div class="row">
 <button class="green-btn" id="saveProductBtn">ADD PRODUCT</button>
 <button class="soft-btn hidden" id="cancelEdit" type="button">CANCEL</button>
